@@ -148,6 +148,12 @@
         </ul>
       </div>
       <form class="join__form" id="join-form" novalidate>
+        <div class="join__context" id="join-context" hidden>
+          <span class="join__context-label">正在报名</span>
+          <b id="join-context-title"></b>
+          <span id="join-context-meta"></span>
+          <button type="button" class="join__context-clear" id="join-context-clear" aria-label="取消已选项目">×</button>
+        </div>
         <div class="field">
           <label for="name">怎么称呼你</label>
           <input id="name" name="name" type="text" placeholder="阿鹕" autocomplete="nickname" maxlength="20">
