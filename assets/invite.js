@@ -37,12 +37,20 @@
   var next = D.calendar.filter(function (r) {
     return new Date(r.date + 'T' + r.time + ':00+08:00').getTime() > Date.now();
   })[0] || D.calendar[D.calendar.length - 1];
-  var route = D.routes.filter(function (r) { return r.id === next.route; })[0];
-  var eventDate = new Date(next.date + 'T' + next.time + ':00+08:00');
+  var fallbackRoute = D.routes.filter(function (r) { return r.id === next.route; })[0];
+  var fallbackDate = new Date(next.date + 'T' + next.time + ':00+08:00');
 
-  function eventLabel() {
-    return eventDate.getFullYear() + ' 年 ' + (eventDate.getMonth() + 1) + ' 月 ' + eventDate.getDate() +
-      ' 日 · ' + next.time;
+  function ymd(d) {
+    return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  }
+
+  function nextSunday() {
+    var d = new Date();
+    d.setHours(6, 40, 0, 0);
+    var add = (7 - d.getDay()) % 7;
+    if (add === 0 && d.getTime() <= Date.now()) add = 7;
+    d.setDate(d.getDate() + add);
+    return d;
   }
 
   fetch(endpoint)
@@ -56,12 +64,57 @@
       var lv = D.levels[inv.level] || D.levels.rookie;
       var name = inv.name || inv.email.split('@')[0];
 
+      var eventRoute = inv.event
+        ? D.routes.filter(function (r) { return r.id === inv.event; })[0]
+        : null;
+      var eventRound = null;
+      if (eventRoute && inv.kind === 'race') {
+        eventRound = D.calendar.filter(function (r) { return r.route === eventRoute.id; })
+          .sort(function (a, b) {
+            return new Date(b.date + 'T' + b.time + ':00+08:00') - new Date(a.date + 'T' + a.time + ':00+08:00');
+          })[0] || null;
+      }
+
+      var project;
+      var place;
+      var dateText;
+      var whenText;
+      var startDate;
+      var summary;
+
+      if (eventRound) {
+        startDate = new Date(eventRound.date + 'T' + eventRound.time + ':00+08:00');
+        project = eventRound.name;
+        place = eventRoute.start;
+        dateText = ymd(startDate) + ' · ' + eventRound.time;
+        whenText = (startDate.getMonth() + 1) + ' 月 ' + startDate.getDate() + ' 日 ' +
+          eventRound.time + '，' + place + '见。';
+        summary = eventRound.name;
+      } else if (eventRoute) {
+        startDate = nextSunday();
+        project = eventRoute.name;
+        place = eventRoute.start;
+        dateText = '每周日 06:40';
+        whenText = '每周日 06:40，' + place + '见。';
+        summary = eventRoute.name + ' · 周日骑行';
+      } else {
+        startDate = fallbackDate;
+        project = next.name;
+        place = fallbackRoute.start;
+        dateText = ymd(fallbackDate) + ' · ' + next.time;
+        whenText = (fallbackDate.getMonth() + 1) + ' 月 ' + fallbackDate.getDate() + ' 日 ' +
+          next.time + '，' + place + '见。';
+        summary = next.name;
+      }
+
       card.style.setProperty('--c', lv.color);
       document.getElementById('invite-name').textContent = name;
       document.getElementById('invite-level').textContent = lv.label;
       document.getElementById('invite-level-2').textContent = lv.label + ' · ' + lv.en;
-      document.getElementById('invite-date').textContent = eventLabel();
-      document.getElementById('invite-place').textContent = route.start;
+      document.getElementById('invite-project').textContent = project;
+      document.getElementById('invite-date').textContent = dateText;
+      document.getElementById('invite-place').textContent = place;
+      document.getElementById('invite-when').textContent = whenText;
       document.getElementById('invite-code').textContent = inv.code;
 
       var head = art.riderSVG('invite-pelican', {
@@ -86,8 +139,8 @@
       var icsBtn = document.getElementById('invite-ics');
       if (icsBtn) {
         icsBtn.addEventListener('click', function () {
-          var start = eventDate.toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
-          var end = new Date(eventDate.getTime() + 2 * 3600 * 1000).toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
+          var start = startDate.toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
+          var end = new Date(startDate.getTime() + 2 * 3600 * 1000).toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
           var lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
@@ -98,8 +151,8 @@
             'DTSTAMP:' + new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z',
             'DTSTART:' + start,
             'DTEND:' + end,
-            'SUMMARY:鹈鹕杯 · 群岛计时',
-            'LOCATION:' + route.start,
+            'SUMMARY:' + summary,
+            'LOCATION:' + place,
             'DESCRIPTION:邀请编号 ' + inv.code + '。请提前 20 分钟到场，带头盔与前后灯。',
             'END:VEVENT',
             'END:VCALENDAR'
@@ -123,14 +176,15 @@
           '',
           '这是你的 Pelican Vélo 2026 赛季邀请函。',
           '',
+          '项目：' + project,
           '组别：' + lv.label,
-          '时间：' + eventLabel(),
-          '集合：' + route.start,
+          '时间：' + dateText,
+          '集合：' + place,
           '编号：' + inv.code,
           '',
           '打开邀请函：' + window.location.href,
           '',
-          '周日早上六点四十，白灯塔下见。',
+          whenText,
           '—— 鹈鹕骑行俱乐部'
         ].join('\n');
         mailLink.href = 'mailto:' + encodeURIComponent(inv.email) +
