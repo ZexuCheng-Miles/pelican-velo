@@ -1,0 +1,16 @@
+{
+  "name": "pelican-velo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pelican Vélo — 鹈鹕骑行俱乐部：多页站点 + 报名后端 + 中文邀请函",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.1"
+  }
+}
