@@ -41,6 +41,7 @@ const EVENT = {
   place: '群岛海堤发车台'
 };
 
+const INVITE_SECRET = process.env.INVITE_SECRET || 'pelican-velo-2026';
 const mailState = { at: null, code: null, status: 'idle', error: null };
 const MAIL_MODE = process.env.MAIL_MODE || 'auto';
 
@@ -69,7 +70,7 @@ function getMailer() {
 function inviteHtml(rec, base) {
   const name = rec.name || rec.email.split('@')[0];
   const level = LEVEL_LABEL[rec.level] || '初级';
-  const url = base + '/invite?t=' + rec.token;
+  const url = base + inviteUrlFor(rec);
   return '<!doctype html><html lang="zh-CN"><body style="margin:0;padding:0;background:#F7F1E4;font-family:-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;color:#22312F">' +
     '<div style="max-width:560px;margin:0 auto;padding:32px 20px">' +
       '<p style="margin:0 0 18px;font-size:10px;letter-spacing:3px;color:#7C8A83;text-transform:uppercase">PELICAN VÉLO · 2026 赛季</p>' +
@@ -101,7 +102,7 @@ function mailText(rec, base) {
   return '邀请函 · ' + rec.code + '\n\n' +
     (rec.name || rec.email) + '，你已加入「' + (LEVEL_LABEL[rec.level] || '初级') + '」组。\n' +
     '时间：' + EVENT.date + '\n集合：' + EVENT.place + '\n' +
-    '邀请函：' + base + '/invite?t=' + rec.token;
+    '邀请函：' + base + inviteUrlFor(rec);
 }
 
 /* Brevo HTTP API：Render 免费实例封了 SMTP 端口，走 443 */
@@ -228,6 +229,18 @@ function publicSignup(rec) {
   };
 }
 
+/* 邀请函自带数据：即使 Render 清空磁盘，已发出的链接也不会失效 */
+function inviteTokenFor(rec) {
+  const payload = { n: rec.name || '', e: rec.email, l: rec.level, c: rec.code, t: rec.createdAt };
+  const json = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', INVITE_SECRET).update(json).digest('base64url').slice(0, 20);
+  return json + '.' + sig;
+}
+
+function inviteUrlFor(rec) {
+  return '/invite?d=' + inviteTokenFor(rec);
+}
+
 /* ---------------- 工具 ---------------- */
 
 function sendJson(res, status, data) {
@@ -319,6 +332,30 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { ok: true, total: list.length, signups: list });
   }
 
+  if (pathname === '/api/invite-data' && req.method === 'GET') {
+    const raw = url.searchParams.get('d') || '';
+    const parts = raw.split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      return sendJson(res, 404, { ok: false, error: 'not_found' });
+    }
+    const expect = crypto.createHmac('sha256', INVITE_SECRET).update(parts[0]).digest('base64url').slice(0, 20);
+    const a = Buffer.from(parts[1]);
+    const b = Buffer.from(expect);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return sendJson(res, 404, { ok: false, error: 'not_found' });
+    }
+    let payload;
+    try {
+      payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    } catch (err) {
+      return sendJson(res, 404, { ok: false, error: 'not_found' });
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      invite: { email: payload.e, name: payload.n, level: payload.l, code: payload.c, createdAt: payload.t }
+    });
+  }
+
   if (pathname === '/api/signup' && req.method === 'POST') {
     if (tooMany(ip)) return sendJson(res, 429, { ok: false, error: 'rate_limited' });
 
@@ -367,7 +404,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, {
       ok: true,
       token: rec.token,
-      inviteUrl: '/invite?t=' + rec.token,
+      inviteUrl: inviteUrlFor(rec),
       already: Boolean(list.filter((item) => item.email === email).length > 1)
     });
   }
