@@ -81,33 +81,79 @@ function inviteHtml(rec, base) {
     '</div></body></html>';
 }
 
+function markMail(rec, status, error) {
+  mailState.at = new Date().toISOString();
+  mailState.code = rec.code;
+  mailState.status = status;
+  mailState.error = error || null;
+}
+
+function mailText(rec, base) {
+  return '邀请函 · ' + rec.code + '\n\n' +
+    (rec.name || rec.email) + '，你已加入「' + (LEVEL_LABEL[rec.level] || '初级') + '」组。\n' +
+    '时间：' + EVENT.date + '\n集合：' + EVENT.place + '\n' +
+    '邀请函：' + base + '/invite?t=' + rec.token;
+}
+
+/* Brevo HTTP API：Render 免费实例封了 SMTP 端口，走 443 */
+async function sendViaBrevo(rec, base) {
+  const key = process.env.BREVO_API_KEY;
+  const sender = process.env.MAIL_FROM_EMAIL || MAIL.user;
+  if (!sender) throw new Error('brevo_sender_missing');
+  if (typeof fetch !== 'function') throw new Error('fetch_unavailable');
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': key,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      sender: { name: 'Pelican Vélo', email: sender },
+      to: [{ email: rec.email, name: rec.name || rec.email.split('@')[0] }],
+      subject: '邀请函 · Pelican Vélo 2026 赛季 · ' + rec.code,
+      htmlContent: inviteHtml(rec, base),
+      textContent: mailText(rec, base)
+    })
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error('brevo_' + res.status + ':' + text.slice(0, 180));
+  }
+}
+
 function sendInviteEmail(rec, base) {
+  if (process.env.BREVO_API_KEY) {
+    sendViaBrevo(rec, base).then(function () {
+      markMail(rec, 'sent', null);
+      console.log('[mail] brevo 已发送', rec.code, rec.email);
+    }).catch(function (err) {
+      markMail(rec, 'failed', err.message);
+      console.error('[mail] brevo 失败', rec.code, err.message);
+    });
+    return;
+  }
+
   const transport = getMailer();
   if (!transport) {
-    mailState.at = new Date().toISOString();
-    mailState.code = rec.code;
-    mailState.status = 'skipped';
-    mailState.error = 'smtp_not_configured';
+    markMail(rec, 'skipped', 'smtp_not_configured');
     console.log('[mail] SMTP 未配置，跳过自动邮件；邀请函：' + base + '/invite?t=' + rec.token);
     return;
   }
+
   transport.sendMail({
     from: MAIL.from,
     to: rec.email,
     subject: '邀请函 · Pelican Vélo 2026 赛季 · ' + rec.code,
     html: inviteHtml(rec, base),
-    text: '邀请函 · ' + rec.code + '\n\n' + (rec.name || rec.email) + '，你已加入「' + (LEVEL_LABEL[rec.level] || '初级') + '」组。\n时间：' + EVENT.date + '\n集合：' + EVENT.place + '\n邀请函：' + base + '/invite?t=' + rec.token
+    text: mailText(rec, base)
   }).then(function () {
-    mailState.at = new Date().toISOString();
-    mailState.code = rec.code;
-    mailState.status = 'sent';
-    mailState.error = null;
+    markMail(rec, 'sent', null);
     console.log('[mail] 已发送', rec.code, rec.email);
   }).catch(function (err) {
-    mailState.at = new Date().toISOString();
-    mailState.code = rec.code;
-    mailState.status = 'failed';
-    mailState.error = err.code || err.message;
+    markMail(rec, 'failed', err.code || err.message);
     console.error('[mail] 发送失败', rec.code, err.message);
   });
 }
@@ -232,12 +278,14 @@ async function handleApi(req, res, url) {
       if (byLevel[item.level] === undefined) byLevel[item.level] = 0;
       byLevel[item.level] += 1;
     });
+    const provider = process.env.BREVO_API_KEY ? 'brevo' : (getMailer() ? 'smtp' : 'none');
     return sendJson(res, 200, {
       ok: true,
       total: list.length,
       byLevel,
       mail: {
-        configured: Boolean(getMailer()),
+        configured: provider !== 'none',
+        provider,
         host: MAIL.host,
         port: MAIL.port,
         secure: MAIL.secure,
