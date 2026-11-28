@@ -41,6 +41,8 @@ const EVENT = {
   place: '群岛海堤发车台'
 };
 
+const mailState = { at: null, code: null, status: 'idle', error: null };
+
 let mailer = null;
 function getMailer() {
   if (!nodemailer || !MAIL.user || !MAIL.pass) return null;
@@ -82,6 +84,10 @@ function inviteHtml(rec, base) {
 function sendInviteEmail(rec, base) {
   const transport = getMailer();
   if (!transport) {
+    mailState.at = new Date().toISOString();
+    mailState.code = rec.code;
+    mailState.status = 'skipped';
+    mailState.error = 'smtp_not_configured';
     console.log('[mail] SMTP 未配置，跳过自动邮件；邀请函：' + base + '/invite?t=' + rec.token);
     return;
   }
@@ -92,8 +98,16 @@ function sendInviteEmail(rec, base) {
     html: inviteHtml(rec, base),
     text: '邀请函 · ' + rec.code + '\n\n' + (rec.name || rec.email) + '，你已加入「' + (LEVEL_LABEL[rec.level] || '初级') + '」组。\n时间：' + EVENT.date + '\n集合：' + EVENT.place + '\n邀请函：' + base + '/invite?t=' + rec.token
   }).then(function () {
+    mailState.at = new Date().toISOString();
+    mailState.code = rec.code;
+    mailState.status = 'sent';
+    mailState.error = null;
     console.log('[mail] 已发送', rec.code, rec.email);
   }).catch(function (err) {
+    mailState.at = new Date().toISOString();
+    mailState.code = rec.code;
+    mailState.status = 'failed';
+    mailState.error = err.code || err.message;
     console.error('[mail] 发送失败', rec.code, err.message);
   });
 }
@@ -218,7 +232,18 @@ async function handleApi(req, res, url) {
       if (byLevel[item.level] === undefined) byLevel[item.level] = 0;
       byLevel[item.level] += 1;
     });
-    return sendJson(res, 200, { ok: true, total: list.length, byLevel });
+    return sendJson(res, 200, {
+      ok: true,
+      total: list.length,
+      byLevel,
+      mail: {
+        configured: Boolean(getMailer()),
+        host: MAIL.host,
+        port: MAIL.port,
+        secure: MAIL.secure,
+        last: mailState
+      }
+    });
   }
 
   if (pathname === '/api/signups' && req.method === 'GET') {
