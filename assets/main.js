@@ -293,7 +293,7 @@
           '<div><dt>装备</dt><dd>' + esc(r.gear) + '</dd></div>' +
           '<div><dt>适合</dt><dd>' + esc(r.fit) + '</dd></div>' +
         '</dl>' +
-        '<a class="route__cta" href="/#join">报名这条路线 <span>→</span></a>' +
+        '<a class="route__cta" href="/?route=' + encodeURIComponent(r.id) + '">报名这条路线 <span>→</span></a>' +
       '</div></div></div>';
     return card;
   }
@@ -572,7 +572,7 @@
         '<div><b data-cd="s">--</b><span>秒</span></div>' +
       '</div>' +
       '<p class="next-race__note">' + lv.label + ' · ' + esc(route.support) + ' · 关门 ' + esc(route.cutoff) + '</p>' +
-      '<a class="btn btn--light btn--small" href="/#join">报名收官战</a>' +
+      '<a class="btn btn--light btn--small" href="/?race=' + encodeURIComponent(next.route) + '">报名收官战</a>' +
       '<svg class="next-race__deco" viewBox="0 0 200 200" aria-hidden="true">' +
         '<circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="4"/>' +
         '<g stroke="currentColor" stroke-width="2">' +
@@ -696,7 +696,67 @@
   var form = document.getElementById('join-form');
   var note = document.getElementById('join-note');
   var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+  var levelSelect = document.getElementById('level');
+  var contextBanner = document.getElementById('join-context');
+  var contextTitle = document.getElementById('join-context-title');
+  var contextMeta = document.getElementById('join-context-meta');
+  var contextClear = document.getElementById('join-context-clear');
+  var joinContext = null;
   var sending = false;
+
+  function routeById(id) {
+    return D.routes.filter(function (r) { return r.id === id; })[0];
+  }
+
+  function setJoinContext(ctx) {
+    joinContext = ctx;
+    if (!contextBanner) return;
+    if (!ctx) {
+      contextBanner.hidden = true;
+      if (levelSelect) levelSelect.value = 'rookie';
+      if (history.replaceState) history.replaceState(null, '', window.location.pathname);
+      return;
+    }
+    contextBanner.hidden = false;
+    if (contextTitle) contextTitle.textContent = ctx.title;
+    if (contextMeta) contextMeta.textContent = ctx.meta;
+    if (levelSelect) levelSelect.value = ctx.level;
+  }
+
+  if (form && contextBanner) {
+    var qs = new URLSearchParams(window.location.search);
+    var raceId = qs.get('race');
+    var routeId = qs.get('route');
+    var chosen = routeById(raceId || routeId || '');
+    if (chosen) {
+      if (raceId) {
+        var rounds = CAL.filter(function (r) { return r.route === chosen.id; });
+        var round = rounds.sort(function (a, b) { return roundDate(b) - roundDate(a); })[0];
+        var title = round ? round.name : chosen.name;
+        var meta = round
+          ? (roundDate(round).getMonth() + 1) + ' 月 ' + roundDate(round).getDate() + ' 日 ' + round.time + ' · ' + chosen.distance + ' km'
+          : chosen.distance + ' km';
+        setJoinContext({ route: chosen.id, kind: 'race', level: chosen.level, title: title, meta: meta });
+      } else {
+        setJoinContext({
+          route: chosen.id,
+          kind: 'route',
+          level: chosen.level,
+          title: chosen.name,
+          meta: '每周日 06:40 · ' + chosen.start + ' · ' + chosen.distance + ' km'
+        });
+      }
+    }
+    if (contextClear) {
+      contextClear.addEventListener('click', function () { setJoinContext(null); });
+    }
+    if (joinContext || window.location.hash === '#join') {
+      window.setTimeout(function () {
+        var joinSection = document.getElementById('join');
+        if (joinSection) joinSection.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }, 120);
+    }
+  }
 
   function setNote(text, kind) {
     if (!note) return;
@@ -737,7 +797,13 @@
       fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: value, level: lv.key, name: name })
+        body: JSON.stringify({
+          email: value,
+          level: lv.key,
+          name: name,
+          event: joinContext ? joinContext.route : '',
+          kind: joinContext ? joinContext.kind : ''
+        })
       }).then(function (res) {
         return res.json().then(function (data) {
           if (!res.ok || !data.ok) throw new Error((data && data.error) || 'signup_failed');
