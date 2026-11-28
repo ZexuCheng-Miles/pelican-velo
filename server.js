@@ -42,6 +42,15 @@ const EVENT = {
 };
 
 const mailState = { at: null, code: null, status: 'idle', error: null };
+const MAIL_MODE = process.env.MAIL_MODE || 'auto';
+
+/* Render 免费实例封锁 25/465/587；auto 模式下自动跳过，避免每次报名卡住 */
+function smtpAllowed() {
+  if (MAIL_MODE === 'off') return false;
+  if (MAIL_MODE === 'smtp') return true;
+  if ((process.env.RENDER === 'true' || process.env.RENDER_SERVICE_ID) && process.env.SMTP_FORCE !== 'true') return false;
+  return true;
+}
 
 let mailer = null;
 function getMailer() {
@@ -133,6 +142,12 @@ function sendInviteEmail(rec, base) {
       markMail(rec, 'failed', err.message);
       console.error('[mail] brevo 失败', rec.code, err.message);
     });
+    return;
+  }
+
+  if (!smtpAllowed()) {
+    markMail(rec, 'skipped', 'smtp_disabled_on_host');
+    console.log('[mail] 当前环境不自动发信（Render 免费实例封 SMTP）；邀请函：' + base + '/invite?t=' + rec.token);
     return;
   }
 
@@ -278,13 +293,15 @@ async function handleApi(req, res, url) {
       if (byLevel[item.level] === undefined) byLevel[item.level] = 0;
       byLevel[item.level] += 1;
     });
-    const provider = process.env.BREVO_API_KEY ? 'brevo' : (getMailer() ? 'smtp' : 'none');
+    const provider = process.env.BREVO_API_KEY
+      ? 'brevo'
+      : (smtpAllowed() ? (getMailer() ? 'smtp' : 'none') : 'disabled');
     return sendJson(res, 200, {
       ok: true,
       total: list.length,
       byLevel,
       mail: {
-        configured: provider !== 'none',
+        configured: provider === 'brevo' || provider === 'smtp',
         provider,
         host: MAIL.host,
         port: MAIL.port,
