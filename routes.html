@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>路线手册 · 八条路线三个等级 · Pelican Vélo</title>
+<meta name="description" content="千礁海岸的八条骑行路线：初级、进阶、高手三个等级，含距离、爬升、用时、途经点、补给与关门时间。">
+<meta name="theme-color" content="#F7F1E4">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="routes">
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="site-header"></header>
+
+<main id="main" class="page">
+  <section class="section routes" id="routes">
+    <div class="wrap">
+      <header class="section__head">
+        <div>
+          <p class="eyebrow reveal"><span class="eyebrow__dot"></span>ROUTE BOOK · 路线手册</p>
+          <h1 class="section__title reveal">八条路线，<br>三个等级</h1>
+        </div>
+        <p class="section__note reveal">我们把海岸线拆成三种难度：初级用来认识彼此，进阶用来认识自己，高手用来认识极限。每条路线都写明了集合点、补给、关门时间与装备建议——照着骑，不会迷路。</p>
+      </header>
+
+      <div class="routes__bar reveal">
+        <div class="filters" role="group" aria-label="按难度筛选路线">
+          <button type="button" class="filter is-on" data-level="all" aria-pressed="true">全部 <span>8</span></button>
+          <button type="button" class="filter" data-level="rookie" aria-pressed="false"><i class="dot dot--rookie"></i>初级 <span>2</span></button>
+          <button type="button" class="filter" data-level="sport" aria-pressed="false"><i class="dot dot--sport"></i>进阶 <span>3</span></button>
+          <button type="button" class="filter" data-level="elite" aria-pressed="false"><i class="dot dot--elite"></i>高手 <span>3</span></button>
+        </div>
+        <p class="routes__hint">点开卡片，查看途经点与关门时间</p>
+      </div>
+
+      <div class="route-grid" id="route-grid"></div>
+
+      <div class="levels reveal">
+        <div class="level">
+          <span class="level__chip level__chip--rookie">初级 · SOCIAL</span>
+          <h3>用来认识彼此</h3>
+          <p>30–50 km，爬升 300 m 以内，18–22 km/h。有收尾车、有咖啡，每 8 km 集合一次。</p>
+          <dl>
+            <div><dt>均速</dt><dd>18–22 km/h</dd></div>
+            <div><dt>里程</dt><dd>30–50 km</dd></div>
+          </dl>
+        </div>
+        <div class="level">
+          <span class="level__chip level__chip--sport">进阶 · SPORT</span>
+          <h3>用来认识自己</h3>
+          <p>60–90 km，爬升 300–1000 m，24–28 km/h。开始要求编队、轮转，以及两个固定补给点。</p>
+          <dl>
+            <div><dt>均速</dt><dd>24–28 km/h</dd></div>
+            <div><dt>里程</dt><dd>60–90 km</dd></div>
+          </dl>
+        </div>
+        <div class="level">
+          <span class="level__chip level__chip--elite">高手 · ELITE</span>
+          <h3>用来认识极限</h3>
+          <p>120 km 以上（或计时赛），爬升 1500 m 以上，30 km/h 起步。有报名门槛，也有关门时间。</p>
+          <dl>
+            <div><dt>均速</dt><dd>30+ km/h</dd></div>
+            <div><dt>里程</dt><dd>120 km+</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/assets/art.js"></script>
+<script src="/assets/data.js"></script>
+<script src="/assets/main.js"></script>
+</body>
+</html>
