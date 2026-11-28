@@ -224,6 +224,8 @@ function publicSignup(rec) {
     email: rec.email,
     name: rec.name || '',
     level: rec.level,
+    event: rec.event || '',
+    kind: rec.kind || '',
     code: rec.code,
     createdAt: rec.createdAt
   };
@@ -231,7 +233,15 @@ function publicSignup(rec) {
 
 /* 邀请函自带数据：即使 Render 清空磁盘，已发出的链接也不会失效 */
 function inviteTokenFor(rec) {
-  const payload = { n: rec.name || '', e: rec.email, l: rec.level, c: rec.code, t: rec.createdAt };
+  const payload = {
+    n: rec.name || '',
+    e: rec.email,
+    l: rec.level,
+    v: rec.event || '',
+    k: rec.kind || '',
+    c: rec.code,
+    t: rec.createdAt
+  };
   const json = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto.createHmac('sha256', INVITE_SECRET).update(json).digest('base64url').slice(0, 20);
   return json + '.' + sig;
@@ -352,7 +362,15 @@ async function handleApi(req, res, url) {
     }
     return sendJson(res, 200, {
       ok: true,
-      invite: { email: payload.e, name: payload.n, level: payload.l, code: payload.c, createdAt: payload.t }
+      invite: {
+        email: payload.e,
+        name: payload.n,
+        level: payload.l,
+        event: payload.v || '',
+        kind: payload.k || '',
+        code: payload.c,
+        createdAt: payload.t
+      }
     });
   }
 
@@ -369,6 +387,8 @@ async function handleApi(req, res, url) {
     const email = String(body.email || '').trim().toLowerCase();
     const level = ['rookie', 'sport', 'elite'].includes(body.level) ? body.level : 'rookie';
     const name = String(body.name || '').trim().replace(/[<>]/g, '').slice(0, 20);
+    const event = String(body.event || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
+    const kind = body.kind === 'race' ? 'race' : (body.kind === 'route' ? 'route' : '');
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
       return sendJson(res, 400, { ok: false, error: 'bad_email' });
@@ -384,6 +404,8 @@ async function handleApi(req, res, url) {
         email,
         name,
         level,
+        event,
+        kind,
         code: 'PV-' + token.slice(0, 4).toUpperCase(),
         createdAt: new Date().toISOString()
       };
@@ -398,6 +420,8 @@ async function handleApi(req, res, url) {
     } else {
       rec.level = level;
       if (name) rec.name = name;
+      if (event) rec.event = event;
+      if (kind) rec.kind = kind;
       writeSignups(list);
     }
 
