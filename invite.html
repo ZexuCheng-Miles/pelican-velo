@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>邀请函 · Pelican Vélo</title>
+<meta name="description" content="你的 Pelican Vélo 2026 赛季邀请函。">
+<meta name="theme-color" content="#22312F">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="invite">
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="site-header"></header>
+
+<main id="main">
+  <section class="invite">
+    <div class="invite__inner">
+      <article class="invite__card" id="invite-card" aria-live="polite">
+        <div class="invite__art" id="invite-art" aria-hidden="true"></div>
+        <div class="invite__main">
+          <p class="invite__kicker">PELICAN VÉLO · 2026 赛季</p>
+          <h1 class="invite__title">邀请函</h1>
+          <p class="invite__to">致 <b id="invite-name">…</b></p>
+          <p class="invite__lead">你已加入「<span id="invite-level">…</span>」组。<br>周日早上六点四十，白灯塔下见。</p>
+
+          <dl class="invite__meta">
+            <div><dt>时间</dt><dd id="invite-date">—</dd></div>
+            <div><dt>集合</dt><dd id="invite-place">—</dd></div>
+            <div><dt>组别</dt><dd id="invite-level-2">—</dd></div>
+            <div><dt>编号</dt><dd id="invite-code" class="invite__code">—</dd></div>
+          </dl>
+
+          <div class="invite__actions">
+            <button type="button" class="btn" id="invite-ics">加入日历</button>
+            <a class="btn btn--ghost" id="invite-mail" href="#">发送到邮箱</a>
+            <button type="button" class="invite__copy" id="invite-print">保存 / 打印</button>
+            <button type="button" class="invite__copy" id="invite-copy">复制邀请链接</button>
+          </div>
+
+          <p class="invite__note" id="invite-note">请提前 20 分钟到场，带头盔与前后灯。邀请函仅限本人使用。</p>
+        </div>
+        <div class="invite__stamp" aria-hidden="true">鹈鹕<br><span>ON BICYCLE</span></div>
+      </article>
+
+      <p class="invite__error" id="invite-error" hidden>
+        这张邀请函不存在或已经失效。<a href="/">回到首页</a>，重新填一次表即可生成。
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="/assets/art.js"></script>
+<script src="/assets/data.js"></script>
+<script src="/assets/main.js"></script>
+<script src="/assets/invite.js"></script>
+</body>
+</html>
