@@ -12,6 +12,10 @@
 
   var params = new URLSearchParams(window.location.search);
   var token = params.get('t');
+  var payload = params.get('d');
+  var endpoint = payload
+    ? '/api/invite-data?d=' + encodeURIComponent(payload)
+    : (token ? '/api/invite/' + encodeURIComponent(token) : null);
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -25,7 +29,7 @@
     document.title = '邀请函不存在 · Pelican Vélo';
   }
 
-  if (!token) {
+  if (!endpoint) {
     showError();
     return;
   }
@@ -41,7 +45,7 @@
       ' 日 · ' + next.time;
   }
 
-  fetch('/api/invite/' + encodeURIComponent(token))
+  fetch(endpoint)
     .then(function (res) {
       if (!res.ok) throw new Error('not_found');
       return res.json();
