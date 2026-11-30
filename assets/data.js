@@ -419,84 +419,84 @@ window.PCV = {
   /* ---------- 车手积分 ---------- */
   riders: [
     {
-      name: '阿鹕', team: 'scarlet', points: 104, wins: 2, podiums: 3,
+      name: '阿鹕', team: 'scarlet', points: 104, wins: 2, podiums: 3, trend: [15, 30, 45, 60, 75, 90, 104],
       role: '领骑 / 冲刺', number: '01', hometown: '灯塔镇',
       best: 'R6 千礁湖 · 最后 40 km 单飞',
       habit: '赛前吃一条腌鱼',
       bio: '车队的定海神针。冲刺前会先深吸一口气，然后把整支队伍扛在肩上。'
     },
     {
-      name: '小嘴', team: 'bluefin', points: 96, wins: 1, podiums: 4,
+      name: '小嘴', team: 'bluefin', points: 96, wins: 1, podiums: 4, trend: [12, 24, 40, 56, 72, 84, 96],
       role: '冲刺手', number: '07', hometown: '渔港',
       best: 'R3 渔港绕圈 · 终点前 200 m 反超',
       habit: '把车把缠成红色',
       bio: '嘴巴最小，胆子最大。刹车片是全队磨损最慢的——因为他几乎不用。'
     },
     {
-      name: '老汤', team: 'silver', points: 88, wins: 2, podiums: 3,
+      name: '老汤', team: 'silver', points: 88, wins: 2, podiums: 3, trend: [10, 26, 38, 50, 66, 78, 88],
       role: '耐力 / 队长', number: '12', hometown: '盐田港',
       best: 'R5 红树林 · 单骑 60 km 追回主集团',
       habit: '口袋里永远有一块姜糖',
       bio: '退役渔船领航员，擅长在逆风里把节奏压成一条直线。'
     },
     {
-      name: '夜鹭', team: 'owl', points: 79, wins: 1, podiums: 2,
+      name: '夜鹭', team: 'owl', points: 79, wins: 1, podiums: 2, trend: [8, 16, 24, 32, 48, 64, 79],
       role: '夜骑 / 计时', number: '21', hometown: '夜航站',
       best: 'R7 夜航 200 · 全程领骑 120 km',
       habit: '车灯比人多带两块电池',
       bio: '只在月亮升起后出门。白天几乎见不到他，除非有计时赛。'
     },
     {
-      name: '阿橙', team: 'orange', points: 74, wins: 0, podiums: 3,
+      name: '阿橙', team: 'orange', points: 74, wins: 0, podiums: 3, trend: [6, 18, 30, 42, 54, 66, 74],
       role: '全能 / 队长', number: '33', hometown: '南岬',
       best: 'R4 断崖 · 第三坡发起进攻',
       habit: '听同一首歌热身',
       bio: '22 岁，车队里最年轻的一只。相信最后一个弯道能解决一切。'
     },
     {
-      name: '苔丝', team: 'tundra', points: 66, wins: 1, podiums: 2,
+      name: '苔丝', team: 'tundra', points: 66, wins: 1, podiums: 2, trend: [5, 15, 25, 40, 50, 58, 66],
       role: '爬坡手 / 队长', number: '44', hometown: '北堤',
       best: 'R4 断崖爬坡赛 · 冠军',
       habit: '爬坡前摸一下车架',
       bio: '爬坡时不说话，因为要把力气留在腿上；下坡时才聊天。'
     },
     {
-      name: '白露', team: 'silver', points: 61, wins: 0, podiums: 2,
+      name: '白露', team: 'silver', points: 61, wins: 0, podiums: 2, trend: [4, 12, 24, 32, 44, 52, 61],
       role: '副将', number: '08', hometown: '盐田港',
       best: 'R2 盐田绕圈 · 带冲 5 km',
       habit: '把号码牌别得特别正',
       bio: '银潮的副将，轮转像钟表。她的工作是让队长少吹一点风。'
     },
     {
-      name: '小满', team: 'scarlet', points: 57, wins: 0, podiums: 2,
+      name: '小满', team: 'scarlet', points: 57, wins: 0, podiums: 2, trend: [3, 11, 19, 31, 39, 47, 57],
       role: '带冲', number: '05', hometown: '灯塔镇',
       best: 'R1 白灯塔 · 最后 2 km 领骑',
       habit: '赛后一定要吃两个饭团',
       bio: '赤喙的带冲手。冲线前 300 米会主动退开——然后比谁都大声地喊。'
     },
     {
-      name: '阿灰', team: 'bluefin', points: 45, wins: 0, podiums: 0,
+      name: '阿灰', team: 'bluefin', points: 45, wins: 0, podiums: 0, trend: [2, 8, 16, 24, 30, 38, 45],
       role: '平路工兵', number: '17', hometown: '渔港',
       best: 'R6 千礁湖 · 顶风 30 km',
       habit: '训练时只喝白水',
       bio: '蓝鳍的平路工兵，最大的本事是让队友看起来毫不费力。'
     },
     {
-      name: '小盐', team: 'orange', points: 40, wins: 0, podiums: 0,
+      name: '小盐', team: 'orange', points: 40, wins: 0, podiums: 0, trend: [1, 7, 13, 21, 27, 33, 40],
       role: '新秀', number: '29', hometown: '盐田镇',
       best: 'R2 盐田 · 新人首秀，第 6 名',
       habit: '每次都带两支备用内胎',
       bio: '橙帆的新秀，去年还在骑通勤车。今年已经能在主集团里站稳。'
     },
     {
-      name: '北北', team: 'tundra', points: 33, wins: 0, podiums: 0,
+      name: '北北', team: 'tundra', points: 33, wins: 0, podiums: 0, trend: [0, 6, 12, 18, 24, 28, 33],
       role: '爬坡副将', number: '47', hometown: '北堤',
       best: 'R7 夜航 · 首次完赛 200 km',
       habit: '把补给按公里数排好',
       bio: '苔原的爬坡副将，体重最轻，风一吹就换挡。'
     },
     {
-      name: '小夜', team: 'owl', points: 28, wins: 0, podiums: 0,
+      name: '小夜', team: 'owl', points: 28, wins: 0, podiums: 0, trend: [0, 4, 10, 14, 20, 24, 28],
       role: '夜航领骑', number: '23', hometown: '夜航站',
       best: 'R7 夜航 · 收尾 180 km',
       habit: '只戴同一副手套',
@@ -595,6 +595,55 @@ window.PCV = {
       winner: null, team: null,
       report: '赛季最后一站。28 公里纯平路个人计时，赤喙领先银潮 12 分，冠军还没写完。',
       results: null
+    }
+  ],
+
+  /* ---------- 赛场笔记 ---------- */
+  journal: [
+    {
+      tag: '前瞻', date: '2026-11-30', title: '28 公里，12 分的差距',
+      excerpt: '赤喙领先银潮 12 分，收官战的冠军还没写完。群岛计时没有爬坡，也没有借口。',
+      href: '/race?round=8', read: '3 分钟'
+    },
+    {
+      tag: '比赛', date: '2026-10-18', title: '夜鹭在日出前赢下夜航 200',
+      excerpt: '雪鸮的主场。夜鹭全程领骑 120 公里，在日出前 6 分钟锁定胜局，老汤和阿鹕只能争第二。',
+      href: '/race?round=7', read: '4 分钟'
+    },
+    {
+      tag: '车队', date: '2026-10-20', title: '赤喙的 12 分，够不够守到终点？',
+      excerpt: '银潮把差距咬到 12 分。收官战，赤喙只要盯住一个人，但那个人最近状态很好。',
+      href: '/teams', read: '5 分钟'
+    },
+    {
+      tag: '比赛', date: '2026-09-13', title: '阿鹕在千礁湖单飞 40 公里',
+      excerpt: '152 公里的环湖赛，阿鹕在最后 40 公里单飞。赤喙把车队积分重新拉回第一。',
+      href: '/race?round=6', read: '3 分钟'
+    },
+    {
+      tag: '路线', date: '2026-08-02', title: '一条路线为什么要看潮汐',
+      excerpt: '红树林的木板栈道只在高潮前后两小时开放。我们跟了三次潮汐，才把这条线画出来。',
+      href: '/routes', read: '6 分钟'
+    },
+    {
+      tag: '比赛', date: '2026-06-14', title: '苔丝和第三坡',
+      excerpt: '第三坡，苔丝站起来摇车，没人跟得住。她以 3 小时 12 分登顶，把苔原送进积分榜前五。',
+      href: '/race?round=4', read: '3 分钟'
+    },
+    {
+      tag: '车队', date: '2026-07-20', title: '银潮的秒表',
+      excerpt: '工程师车队把每一次轮转都算到秒。他们不常赢，但很少掉队，这也是他们还在争冠的原因。',
+      href: '/teams', read: '4 分钟'
+    },
+    {
+      tag: '路线', date: '2026-03-01', title: '白灯塔的第一堂课',
+      excerpt: '没有机动车，也没有像样的爬坡。第一次跟团的人，都从这里开始。',
+      href: '/routes', read: '3 分钟'
+    },
+    {
+      tag: '人物', date: '2026-05-30', title: '小满的 300 米',
+      excerpt: '冲线前 300 米，她会主动退开，然后比谁都大声地喊。赤喙的冲刺火车，最后一节是她。',
+      href: '/rider?name=%E5%B0%8F%E6%BB%A1', read: '3 分钟'
     }
   ]
 };
