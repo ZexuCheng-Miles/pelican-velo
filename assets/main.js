@@ -32,9 +32,13 @@
   /* ------------------------------------------------------------
      0. 全站导航 / 页脚
      ------------------------------------------------------------ */
+  var nextCal = D.calendar.filter(function (r) {
+    return new Date(r.date + 'T' + r.time + ':00+08:00').getTime() > Date.now();
+  })[0] || D.calendar[D.calendar.length - 1];
   var NAV = [
     { id: 'routes', href: '/routes', label: '路线' },
     { id: 'teams', href: '/teams', label: '车队' },
+    { id: 'race', href: '/race?round=' + nextCal.round, label: '比赛' },
     { id: 'calendar', href: '/calendar', label: '赛历' }
   ];
 
@@ -57,10 +61,11 @@
           '</a>' +
           '<nav class="nav__links" aria-label="主导航">' +
             NAV.map(function (n) {
-              return '<a href="' + n.href + '" data-nav="' + n.id + '">' + n.label + '</a>';
+              var on = n.id === PAGE ? ' class="is-active" aria-current="page"' : '';
+              return '<a href="' + n.href + '" data-nav="' + n.id + '"' + on + '>' + n.label + '</a>';
             }).join('') +
           '</nav>' +
-          '<a class="btn btn--small" href="' + (PAGE === 'home' ? '#join' : '/#join') + '">加入车队</a>' +
+          '<a class="btn btn--small" href="' + (PAGE === 'home' ? '#join' : '/#join') + '">加入我们</a>' +
         '</div>';
     }
 
@@ -74,7 +79,7 @@
             '<p>一个虚构的海岸骑行俱乐部。<br>千礁海岸 · 盐田镇 · 2026 赛季。</p>' +
           '</div>' +
           '<nav class="footer__links" aria-label="页脚导航">' +
-            '<a href="/routes">路线手册</a><a href="/teams">车队积分</a><a href="/calendar">赛历</a><a href="/#join">加入</a>' +
+            '<a href="/routes">路线库</a><a href="/teams">车队积分</a><a href="/race?round=' + nextCal.round + '">比赛</a><a href="/calendar">赛历</a><a href="/#join">加入</a>' +
           '</nav>' +
           '<p class="footer__note">画面中的鹈鹕均为手绘 SVG。<br>没有一只鹈鹕在制作过程中被要求骑车——它们都是自愿的。</p>' +
         '</div>' +
@@ -573,6 +578,7 @@
       '</div>' +
       '<p class="next-race__note">' + lv.label + ' · ' + esc(route.support) + ' · 关门 ' + esc(route.cutoff) + '</p>' +
       '<a class="btn btn--light btn--small" href="/?race=' + encodeURIComponent(next.route) + '">报名收官战</a>' +
+      '<a class="race-hero__link" href="/race?round=' + next.round + '">进入比赛 →</a>' +
       '<svg class="next-race__deco" viewBox="0 0 200 200" aria-hidden="true">' +
         '<circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="4"/>' +
         '<g stroke="currentColor" stroke-width="2">' +
@@ -595,7 +601,7 @@
       '<span class="round__r">R' + r.round + '</span>' +
       '<span class="round__date">' + roundLabel(d) + '<small>2026</small></span>' +
       '<div>' +
-        '<h3>' + esc(r.name) + ' <span class="lvl lvl-' + route.level + '">' + lv.label + '</span></h3>' +
+        '<h3><a href="/race?round=' + r.round + '">' + esc(r.name) + '</a> <span class="lvl lvl-' + route.level + '">' + lv.label + '</span></h3>' +
         '<p class="round__route">' + esc(route.name) + ' · ' + route.distance + ' km</p>' +
       '</div>' +
       '<div class="round__side">' +
@@ -640,6 +646,246 @@
     if (nextRaceEl) nextRaceEl.innerHTML = nextRaceMarkup(next);
     if (roundsEl) roundsEl.innerHTML = CAL.map(function (r) { return roundMarkup(r, now); }).join('');
     startCountdown();
+  }
+
+  /* ------------------------------------------------------------
+     5.5 比赛中心 /race?round=
+     ------------------------------------------------------------ */
+  var raceHero = document.getElementById('race-hero');
+
+  function addMinutes(t, delta) {
+    var p = t.split(':').map(Number);
+    var m = p[0] * 60 + p[1] + delta;
+    m = ((m % 1440) + 1440) % 1440;
+    return pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  }
+
+  function renderRacePage() {
+    var q = new URLSearchParams(window.location.search);
+    var wanted = Number(q.get('round'));
+    var idx = CAL.findIndex(function (r) { return r.round === wanted; });
+    if (idx < 0) idx = CAL.findIndex(function (r) { return roundDate(r).getTime() > Date.now(); });
+    if (idx < 0) idx = CAL.length - 1;
+
+    var r = CAL[idx];
+    var route = D.routes.filter(function (x) { return x.id === r.route; })[0];
+    var lv = levelOf(route.level);
+    var d = roundDate(r);
+    var now = Date.now();
+    var isPast = d.getTime() <= now;
+    var nextIdx = CAL.findIndex(function (x) { return roundDate(x).getTime() > now; });
+    var isNext = idx === nextIdx;
+    var status = isPast ? '已完赛' : (isNext ? '下一站' : '未开始');
+    var win = r.results && r.results[0] ? r.results[0] : null;
+    var winTeam = win ? teamById(win.team) : null;
+
+    document.title = r.name + ' · R' + r.round + ' · Pelican Vélo';
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', r.name + '：' + route.name + '，' + route.distance + ' 公里，' +
+        (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + r.time + ' 发车。');
+    }
+
+    var actions = isPast
+      ? '<a class="btn btn--light" href="#results">查看成绩</a>' +
+        '<a class="race-hero__link" href="/?route=' + route.id + '">报名这条路线 →</a>'
+      : '<a class="btn btn--light" href="/?race=' + route.id + '">报名这场比赛</a>' +
+        '<a class="race-hero__link" href="/routes">查看路线 →</a>';
+
+    var side = '<div class="race-hero__no">' + pad(r.round) + '</div>' +
+      (isPast && win
+        ? '<div class="race-hero__winner"><span>冠军</span><b>' + esc(win.rider) + '</b><em>' +
+          esc(winTeam ? winTeam.name : '') + ' · ' + esc(win.time) + '</em></div>'
+        : '<div class="countdown" data-target="' + d.getTime() + '">' +
+            '<div><b data-cd="d">--</b><span>天</span></div>' +
+            '<div><b data-cd="h">--</b><span>时</span></div>' +
+            '<div><b data-cd="m">--</b><span>分</span></div>' +
+            '<div><b data-cd="s">--</b><span>秒</span></div>' +
+          '</div><p class="race-hero__note">距发车 · 当地时间</p>');
+
+    raceHero.innerHTML =
+      '<div class="wrap race-hero__inner">' +
+        '<div class="race-hero__copy">' +
+          '<p class="race-hero__kicker"><span>ROUND ' + pad(r.round) + ' · 2026 赛季</span>' +
+            '<span class="race-hero__status">' + status + '</span></p>' +
+          '<h1>' + esc(r.name) + '</h1>' +
+          '<p class="race-hero__meta">' + esc(route.name) + ' · ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() +
+            ' 日 ' + r.time + ' · ' + route.distance + ' km · 爬升 ' + route.climb + ' m</p>' +
+          '<div class="race-hero__actions">' + actions + '</div>' +
+        '</div>' +
+        '<div class="race-hero__side">' + side + '</div>' +
+      '</div>';
+
+    var stats = document.getElementById('race-stats');
+    if (stats) {
+      var cutoffShort = route.cutoff.split('·')[0].trim();
+      stats.innerHTML = '<div class="wrap race-stats">' + [
+        ['日期', (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'],
+        ['发车', r.time],
+        ['距离', route.distance + ' km'],
+        ['爬升', route.climb + ' m'],
+        ['关门', cutoffShort],
+        ['路面', route.surface]
+      ].map(function (x) {
+        return '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>';
+      }).join('') + '</div>';
+    }
+
+    var resultsBlock;
+    if (isPast && r.results) {
+      resultsBlock =
+        '<section class="race-card" id="results">' +
+          '<header class="race-card__head"><h2>比赛成绩</h2><span>前五名</span></header>' +
+          '<table class="race-table"><thead><tr><th class="num">名次</th><th>车手</th><th>车队</th><th class="num">用时</th><th class="num">差距</th></tr></thead><tbody>' +
+          r.results.map(function (x) {
+            var t = teamById(x.team);
+            return '<tr' + (x.pos === 1 ? ' class="is-win"' : '') + '>' +
+              '<td class="num">' + pad(x.pos) + '</td>' +
+              '<td><a href="/rider?name=' + encodeURIComponent(x.rider) + '">' + esc(x.rider) + '</a></td>' +
+              '<td>' + esc(t ? t.name : '') + '</td>' +
+              '<td class="num">' + esc(x.time) + '</td>' +
+              '<td class="num">' + esc(x.gap) + '</td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table>' +
+        '</section>';
+    } else {
+      var startRows = D.riders.slice().sort(function (a, b) {
+        return Number(a.number) - Number(b.number);
+      }).map(function (x) {
+        var t = teamById(x.team);
+        return '<tr>' +
+          '<td class="num">' + esc(x.number) + '</td>' +
+          '<td><a href="/rider?name=' + encodeURIComponent(x.name) + '">' + esc(x.name) + '</a></td>' +
+          '<td>' + esc(t ? t.name : '') + '</td>' +
+          '<td>' + esc(x.role) + '</td>' +
+        '</tr>';
+      }).join('');
+      resultsBlock =
+        '<section class="race-card" id="startlist">' +
+          '<header class="race-card__head"><h2>发车名单</h2><span>' + D.riders.length + ' 位车手</span></header>' +
+          '<table class="race-table"><thead><tr><th class="num">号码</th><th>车手</th><th>车队</th><th>角色</th></tr></thead><tbody>' +
+          startRows + '</tbody></table>' +
+        '</section>';
+    }
+
+    var timeRows = [
+      [-80, '签到 · 领号码牌'],
+      [-50, '赛前简报'],
+      [-30, '检录 · 器材检查'],
+      [0, '发车']
+    ].map(function (x) {
+      return '<tr><td class="num">' + addMinutes(r.time, x[0]) + '</td><td>' + x[1] + '</td></tr>';
+    }).join('') +
+      '<tr><td class="num">—</td><td>关门 · ' + esc(route.cutoff) + '</td></tr>' +
+      '<tr><td class="num">赛后</td><td>颁奖</td></tr>';
+
+    var main = document.getElementById('race-main');
+    if (main) {
+      main.innerHTML =
+        '<section class="race-card">' +
+          '<header class="race-card__head"><h2>路线剖面</h2><span>' + route.distance + ' km · 爬升 ' + route.climb + ' m</span></header>' +
+          '<div class="race-profile">' + profileSVG(route.profile) + '</div>' +
+          '<ol class="race-waypoints">' + route.waypoints.map(function (w) {
+            return '<li><b>' + w.km + ' km</b><span>' + esc(w.name) + '</span></li>';
+          }).join('') + '</ol>' +
+        '</section>' +
+        '<section class="race-card">' +
+          '<header class="race-card__head"><h2>比赛时间表</h2><span>当地时间</span></header>' +
+          '<table class="race-table race-table--times"><tbody>' + timeRows + '</tbody></table>' +
+        '</section>' +
+        resultsBlock +
+        '<section class="race-card">' +
+          '<header class="race-card__head"><h2>' + (isPast ? '赛后简报' : '赛前前瞻') + '</h2><span>R' + r.round + '</span></header>' +
+          '<p class="race-report">' + esc(r.report) + '</p>' +
+        '</section>';
+    }
+
+    var sideEl = document.getElementById('race-side');
+    if (sideEl) {
+      var riderRows = D.riders.slice().sort(function (a, b) { return b.points - a.points; }).slice(0, 6)
+        .map(function (x, i) {
+          var t = teamById(x.team);
+          return '<li><span>' + pad(i + 1) + '</span><div><b><a href="/rider?name=' +
+            encodeURIComponent(x.name) + '">' + esc(x.name) + '</a></b><em>' +
+            esc(t ? t.name : '') + '</em></div><strong>' + x.points + '</strong></li>';
+        }).join('');
+      var teamRows = D.teams.slice().sort(function (a, b) { return b.points - a.points; }).slice(0, 6)
+        .map(function (x, i) {
+          return '<li><span>' + pad(i + 1) + '</span><div><b>' + esc(x.name) + '</b><em>' +
+            esc(x.base) + '</em></div><strong>' + x.points + '</strong></li>';
+        }).join('');
+
+      sideEl.innerHTML =
+        '<section class="race-card"><header class="race-card__head"><h2>车手积分</h2><a href="/teams">全部 →</a></header>' +
+          '<ol class="race-standings">' + riderRows + '</ol></section>' +
+        '<section class="race-card"><header class="race-card__head"><h2>车队积分</h2><a href="/teams">全部 →</a></header>' +
+          '<ol class="race-standings">' + teamRows + '</ol></section>' +
+        '<section class="race-card"><header class="race-card__head"><h2>赛场信息</h2><span>' + lv.label + ' · ' + lv.en + '</span></header>' +
+          '<dl class="race-facts">' +
+            '<div><dt>集合</dt><dd>' + esc(route.start) + '</dd></div>' +
+            '<div><dt>补给</dt><dd>' + esc(route.support) + '</dd></div>' +
+            '<div><dt>装备</dt><dd>' + esc(route.gear) + '</dd></div>' +
+            '<div><dt>关门</dt><dd>' + esc(route.cutoff) + '</dd></div>' +
+          '</dl>' +
+        '</section>' +
+        (isPast ? '' : '<section class="race-card race-card--cta"><p class="race-card__kicker">这场比赛</p>' +
+          '<h2>还有位置</h2><p>报名后立即生成邀请函，也能加进日历。</p>' +
+          '<a class="btn btn--small" href="/?race=' + route.id + '">报名这场比赛</a></section>');
+    }
+
+    var switchEl = document.getElementById('race-switch');
+    if (switchEl) {
+      var prev = CAL[idx - 1];
+      var next = CAL[idx + 1];
+      switchEl.innerHTML =
+        (prev ? '<a class="race-switch__item" href="/race?round=' + prev.round + '"><span>上一站 · R' +
+          prev.round + '</span><b>' + esc(prev.name) + '</b></a>' : '<span></span>') +
+        (next ? '<a class="race-switch__item race-switch__next" href="/race?round=' + next.round +
+          '"><span>下一站 · R' + next.round + '</span><b>' + esc(next.name) + '</b></a>' : '<span></span>');
+    }
+
+    startCountdown();
+  }
+
+  if (raceHero) renderRacePage();
+
+  /* ------------------------------------------------------------
+     5.6 首页赛场笔记
+     ------------------------------------------------------------ */
+  var journalGrid = document.getElementById('journal-grid');
+  if (journalGrid) {
+    var jCards = [
+      {
+        kicker: '赛后 · R7',
+        title: '夜鹭在日出前赢下夜航 200',
+        text: CAL[6].report,
+        href: '/race?round=7',
+        cta: '读比赛报告'
+      },
+      {
+        kicker: '前瞻 · R8',
+        title: '28 公里，12 分的差距',
+        text: CAL[7].report,
+        href: '/race?round=8',
+        cta: '进入比赛中心'
+      },
+      {
+        kicker: '积分 · 车队',
+        title: '赤喙的 12 分，够不够守到终点？',
+        text: '银潮把差距咬到 12 分。收官战，赤喙只要盯住一个人。',
+        href: '/teams',
+        cta: '看车队积分'
+      }
+    ];
+    journalGrid.innerHTML = jCards.map(function (c) {
+      return '<a class="journal-card" href="' + c.href + '">' +
+        '<span class="journal-card__kicker">' + c.kicker + '</span>' +
+        '<h3>' + esc(c.title) + '</h3>' +
+        '<p>' + esc(c.text) + '</p>' +
+        '<span class="journal-card__foot">' + c.cta + ' →</span>' +
+      '</a>';
+    }).join('');
   }
 
   /* ------------------------------------------------------------
