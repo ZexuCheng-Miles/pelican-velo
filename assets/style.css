@@ -1894,3 +1894,155 @@ section:focus { outline: none; }
   .result-row__win em { display: flex; align-items: center; font-style: normal; font-size: 9.5px; color: var(--ink-mute); }
   .result-row__go { grid-area: go; color: var(--coral); font-family: var(--mono); }
 }
+
+/* ============================================================
+   笔记 / 队友对比 / 邀请函 · 视觉精修
+   ============================================================ */
+.journal-hero__grid {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+  gap: clamp(30px, 5vw, 64px); align-items: end;
+}
+.journal-cover {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 22px 22px 18px;
+  border: 1px solid rgba(247, 241, 228, .2); border-radius: 4px;
+  background: rgba(247, 241, 228, .035);
+}
+.journal-cover__kicker {
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .18em;
+  color: var(--gold); text-transform: uppercase;
+}
+.journal-cover strong { font-family: var(--serif); font-size: 26px; font-weight: 400; }
+.journal-cover p { margin: 0; font-size: 11px; line-height: 1.8; color: rgba(247, 241, 228, .55); }
+.journal-cover__no {
+  position: absolute; right: 14px; bottom: 6px;
+  font-family: var(--mono); font-size: 96px; line-height: .8;
+  color: rgba(247, 241, 228, .06); pointer-events: none;
+}
+.journal-cover__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.journal-cover__tags span {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border: 1px solid rgba(247, 241, 228, .16); border-radius: 999px;
+  font-size: 9px; color: rgba(247, 241, 228, .6);
+}
+.journal-cover__latest {
+  margin-top: 10px; font-family: var(--mono); font-size: 8.5px;
+  letter-spacing: .12em; color: rgba(247, 241, 228, .45); text-transform: uppercase;
+}
+
+.tag-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--tag, var(--ink-mute)); flex: none;
+}
+.journal-feature__card { position: relative; border-top: 3px solid var(--tag, var(--gold)); }
+.journal-feature__flag {
+  display: inline-block; margin-bottom: 10px; padding: 3px 9px;
+  border-radius: 999px; background: var(--ink); color: var(--paper);
+  font-family: var(--mono); font-size: 8px; letter-spacing: .14em; text-transform: uppercase;
+}
+.journal-feature__card .journal-card__kicker,
+.journal-item .journal-card__kicker { display: inline-flex; align-items: center; gap: 6px; }
+.journal-item {
+  position: relative; border-top: 2px solid var(--tag, var(--line));
+  padding-top: 16px; padding-right: 34px;
+}
+.journal-item__no {
+  position: absolute; top: 12px; right: 0;
+  font-family: var(--mono); font-size: 30px; line-height: 1;
+  color: rgba(34, 49, 47, .08); pointer-events: none;
+}
+.journal-tab { display: inline-flex; align-items: center; gap: 6px; }
+.journal-tab .tag-dot { opacity: .65; }
+.journal-tab.is-on .tag-dot { opacity: 1; }
+
+.compare-hero__grid {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+  gap: clamp(30px, 5vw, 64px); align-items: end;
+}
+.compare-hero__card {
+  border: 1px solid rgba(247, 241, 228, .2); border-top: 3px solid var(--c);
+  border-radius: 4px; padding: 20px 20px 16px;
+  background: rgba(247, 241, 228, .035);
+}
+.compare-hero__kicker {
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .16em;
+  color: var(--gold); text-transform: uppercase;
+}
+.compare-hero__riders {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 14px;
+}
+.compare-hero__riders > div { display: flex; flex-direction: column; gap: 2px; }
+.compare-hero__riders span { font-family: var(--mono); font-size: 9px; color: rgba(247, 241, 228, .45); }
+.compare-hero__riders b {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--serif); font-size: 24px; font-weight: 400;
+}
+.compare-hero__riders strong { font-family: var(--mono); font-size: 16px; font-weight: 400; color: var(--gold); }
+.compare-hero__lead {
+  font-style: normal; font-family: var(--mono); font-size: 8px; letter-spacing: .04em;
+  color: var(--ink); background: var(--gold); border-radius: 999px; padding: 2px 6px;
+}
+.compare-hero__vs { font-family: var(--mono); font-size: 9px; color: rgba(247, 241, 228, .4); }
+.compare-hero__gap {
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(247, 241, 228, .14);
+  font-family: var(--mono); font-size: 9px; color: rgba(247, 241, 228, .5);
+}
+
+.compare-tab { display: inline-flex; align-items: center; gap: 6px; }
+.compare-team { position: relative; padding-top: 16px; border-top: 3px solid var(--c); }
+.compare-team__stats { display: flex; gap: 24px; }
+.compare-team__stats span {
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 9px; letter-spacing: .06em; color: var(--ink-mute);
+}
+.compare-team__stats b {
+  font-family: var(--mono); font-size: 20px; font-weight: 400;
+  color: var(--ink); line-height: 1;
+}
+.compare-team__meta { font-family: var(--mono); font-size: 9px; color: var(--ink-mute); }
+
+.compare-card { position: relative; }
+.compare-card__bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--c); z-index: 2;
+}
+.compare-card__lead {
+  position: absolute; top: 10px; right: 10px; z-index: 3;
+  padding: 3px 8px; border-radius: 999px;
+  font-family: var(--mono); font-size: 8px; letter-spacing: .04em;
+  background: rgba(34, 49, 47, .62); color: #fff;
+}
+.compare-card__lead.is-lead { background: var(--c); }
+.compare-table .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.compare-table .is-lead { color: var(--coral); font-weight: 600; }
+
+.invite__hint {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 10px; margin-right: 112px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: rgba(34, 49, 47, .03);
+  font-size: 9.5px; line-height: 1.6; color: var(--ink-mute);
+}
+.invite__hint-step {
+  display: inline-grid; place-content: center; flex: none;
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--mono); font-size: 8px;
+}
+.invite__hint b { font-weight: 500; color: var(--ink-soft); }
+.invite__hint-arrow { color: var(--line); }
+
+@media (max-width: 980px) {
+  .journal-hero__grid, .compare-hero__grid { grid-template-columns: 1fr; gap: 30px; }
+  .journal-cover, .compare-hero__card { max-width: 420px; }
+}
+@media (max-width: 900px) {
+  .invite__hint { margin-right: 0; }
+}
+@media (max-width: 720px) {
+  .compare-team { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .compare-team__stats { gap: 20px; }
+  .journal-cover, .compare-hero__card { max-width: none; }
+}
