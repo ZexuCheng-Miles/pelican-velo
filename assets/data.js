@@ -263,7 +263,7 @@ window.PCV = {
       surface: '柏油 100%',
       start: '群岛海堤发车台',
       season: '9 月常规 / 12 月总决赛',
-      blurb: '纯平路个人计时，28 公里。9 月是常规计时赛，12 月 6 日是年度收官战；两分钟一个人发车，没有风的时候会产生队史纪录。',
+      blurb: '纯平路个人计时，28 公里。9 月是常规计时赛，12 月 6 日是年度收官战；每两分钟发一位，没风的时候容易破队史纪录。',
       profile: [4, 6, 5, 7, 6, 8, 6, 5, 7, 6, 5, 4],
       waypoints: [
         { km: 0, name: '发车台' },
@@ -275,7 +275,7 @@ window.PCV = {
       support: '起点 / 折返 / 终点 三个计时点',
       cutoff: '50 分钟',
       gear: '计时车或公路车 + 休息把',
-      fit: '想挑战自己 · 需报名成绩',
+      fit: '想挑战自己 · 需提交过往成绩',
       tags: ['个人计时', '平路']
     }
   ],
@@ -484,7 +484,7 @@ window.PCV = {
     {
       name: '小盐', team: 'orange', points: 40, wins: 0, podiums: 0,
       role: '新秀', number: '29', hometown: '盐田镇',
-      best: 'R2 盐田 · 新人首秀第 6',
+      best: 'R2 盐田 · 新人首秀，第 6 名',
       habit: '每次都带两支备用内胎',
       bio: '橙帆的新秀，去年还在骑通勤车。今年已经能在主集团里站稳。'
     },
@@ -506,13 +506,95 @@ window.PCV = {
 
   /* ---------- 赛历 ---------- */
   calendar: [
-    { round: 1, date: '2026-03-15', time: '06:40', name: '白灯塔揭幕战', route: 'lighthouse', winner: '阿鹕', team: 'scarlet' },
-    { round: 2, date: '2026-04-12', time: '06:40', name: '盐田绕圈赛', route: 'salt', winner: '老汤', team: 'silver' },
-    { round: 3, date: '2026-05-17', time: '07:00', name: '渔港绕圈赛', route: 'harbor', winner: '小嘴', team: 'bluefin' },
-    { round: 4, date: '2026-06-14', time: '07:00', name: '断崖爬坡赛', route: 'cliff', winner: '苔丝', team: 'tundra' },
-    { round: 5, date: '2026-07-12', time: '06:30', name: '红树林穿越', route: 'mangrove', winner: '老汤', team: 'silver' },
-    { round: 6, date: '2026-09-13', time: '06:00', name: '千礁湖大环线', route: 'grand', winner: '阿鹕', team: 'scarlet' },
-    { round: 7, date: '2026-10-18', time: '20:00', name: '夜航 200', route: 'night', winner: '夜鹭', team: 'owl' },
-    { round: 8, date: '2026-12-06', time: '09:00', name: '鹈鹕杯 · 群岛计时', route: 'tt', winner: null, team: null }
+    {
+      round: 1, date: '2026-03-15', time: '06:40', name: '白灯塔揭幕战', route: 'lighthouse',
+      winner: '阿鹕', team: 'scarlet',
+      report: '揭幕战在无风的白灯塔环线结束。最后 2 公里，小满把阿鹕带到终点前 300 米，阿鹕冲刺拿下赛季首胜。',
+      results: [
+        { pos: 1, rider: '阿鹕', team: 'scarlet', time: '1:18:42', gap: '—' },
+        { pos: 2, rider: '小嘴', team: 'bluefin', time: '1:18:48', gap: '+0:06' },
+        { pos: 3, rider: '老汤', team: 'silver', time: '1:18:56', gap: '+0:14' },
+        { pos: 4, rider: '小满', team: 'scarlet', time: '1:19:13', gap: '+0:31' },
+        { pos: 5, rider: '阿橙', team: 'orange', time: '1:19:30', gap: '+0:48' }
+      ]
+    },
+    {
+      round: 2, date: '2026-04-12', time: '06:40', name: '盐田绕圈赛', route: 'salt',
+      winner: '老汤', team: 'silver',
+      report: '侧风把主集团撕成三截。老汤在最后 10 公里单飞，把第二场胜利带回盐田港。',
+      results: [
+        { pos: 1, rider: '老汤', team: 'silver', time: '1:46:20', gap: '—' },
+        { pos: 2, rider: '阿鹕', team: 'scarlet', time: '1:46:24', gap: '+0:04' },
+        { pos: 3, rider: '白露', team: 'silver', time: '1:46:31', gap: '+0:11' },
+        { pos: 4, rider: '小嘴', team: 'bluefin', time: '1:46:39', gap: '+0:19' },
+        { pos: 5, rider: '阿橙', team: 'orange', time: '1:46:55', gap: '+0:35' }
+      ]
+    },
+    {
+      round: 3, date: '2026-05-17', time: '07:00', name: '渔港绕圈赛', route: 'harbor',
+      winner: '小嘴', team: 'bluefin',
+      report: '蓝鳍的冲刺火车第一次完整跑通。小嘴在终点前 200 米从阿鹕身边抽头，赢下半只车轮。',
+      results: [
+        { pos: 1, rider: '小嘴', team: 'bluefin', time: '2:28:10', gap: '—' },
+        { pos: 2, rider: '阿鹕', team: 'scarlet', time: '2:28:12', gap: '+0:02' },
+        { pos: 3, rider: '阿橙', team: 'orange', time: '2:28:18', gap: '+0:08' },
+        { pos: 4, rider: '老汤', team: 'silver', time: '2:28:25', gap: '+0:15' },
+        { pos: 5, rider: '小满', team: 'scarlet', time: '2:28:50', gap: '+0:40' }
+      ]
+    },
+    {
+      round: 4, date: '2026-06-14', time: '07:00', name: '断崖爬坡赛', route: 'cliff',
+      winner: '苔丝', team: 'tundra',
+      report: '第三坡，苔丝站起来摇车，没人跟得住。她以 3 小时 12 分登顶，把苔原送进积分榜前五。',
+      results: [
+        { pos: 1, rider: '苔丝', team: 'tundra', time: '3:12:15', gap: '—' },
+        { pos: 2, rider: '阿鹕', team: 'scarlet', time: '3:13:07', gap: '+0:52' },
+        { pos: 3, rider: '北北', team: 'tundra', time: '3:13:35', gap: '+1:20' },
+        { pos: 4, rider: '老汤', team: 'silver', time: '3:14:20', gap: '+2:05' },
+        { pos: 5, rider: '阿橙', team: 'orange', time: '3:15:33', gap: '+3:18' }
+      ]
+    },
+    {
+      round: 5, date: '2026-07-12', time: '06:30', name: '红树林穿越', route: 'mangrove',
+      winner: '老汤', team: 'silver',
+      report: '碎石、潮汐和两次涉水，把比赛变成生存战。老汤从 60 公里外单骑追回主集团，再赢一场。',
+      results: [
+        { pos: 1, rider: '老汤', team: 'silver', time: '2:36:50', gap: '—' },
+        { pos: 2, rider: '阿鹕', team: 'scarlet', time: '2:37:08', gap: '+0:18' },
+        { pos: 3, rider: '小嘴', team: 'bluefin', time: '2:37:34', gap: '+0:44' },
+        { pos: 4, rider: '白露', team: 'silver', time: '2:37:52', gap: '+1:02' },
+        { pos: 5, rider: '苔丝', team: 'tundra', time: '2:39:20', gap: '+2:30' }
+      ]
+    },
+    {
+      round: 6, date: '2026-09-13', time: '06:00', name: '千礁湖大环线', route: 'grand',
+      winner: '阿鹕', team: 'scarlet',
+      report: '152 公里的环湖赛，阿鹕在最后 40 公里单飞。赤喙把车队积分重新拉回第一。',
+      results: [
+        { pos: 1, rider: '阿鹕', team: 'scarlet', time: '5:42:30', gap: '—' },
+        { pos: 2, rider: '老汤', team: 'silver', time: '5:43:42', gap: '+1:12' },
+        { pos: 3, rider: '小嘴', team: 'bluefin', time: '5:46:10', gap: '+3:40' },
+        { pos: 4, rider: '阿橙', team: 'orange', time: '5:48:45', gap: '+6:15' },
+        { pos: 5, rider: '夜鹭', team: 'owl', time: '5:50:32', gap: '+8:02' }
+      ]
+    },
+    {
+      round: 7, date: '2026-10-18', time: '20:00', name: '夜航 200', route: 'night',
+      winner: '夜鹭', team: 'owl',
+      report: '雪鸮的主场。夜鹭全程领骑 120 公里，在日出前 6 分钟锁定胜局。',
+      results: [
+        { pos: 1, rider: '夜鹭', team: 'owl', time: '8:12:45', gap: '—' },
+        { pos: 2, rider: '老汤', team: 'silver', time: '8:13:21', gap: '+0:36' },
+        { pos: 3, rider: '阿鹕', team: 'scarlet', time: '8:13:50', gap: '+1:05' },
+        { pos: 4, rider: '北北', team: 'tundra', time: '8:17:05', gap: '+4:20' },
+        { pos: 5, rider: '小夜', team: 'owl', time: '8:19:35', gap: '+6:50' }
+      ]
+    },
+    {
+      round: 8, date: '2026-12-06', time: '09:00', name: '鹈鹕杯 · 群岛计时', route: 'tt',
+      winner: null, team: null,
+      report: '赛季最后一站。28 公里纯平路个人计时，赤喙领先银潮 12 分，冠军还没写完。',
+      results: null
+    }
   ]
 };
