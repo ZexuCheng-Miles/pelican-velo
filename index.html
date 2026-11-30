@@ -69,10 +69,10 @@
         </figure>
 
         <div class="console reveal">
-          <span class="console__label">踏板速度</span>
+          <span class="console__label">画面速度</span>
           <div class="seg" role="group" aria-label="骑行动画速度">
             <button type="button" class="seg__btn" data-speed="0.4" aria-pressed="false">慢</button>
-            <button type="button" class="seg__btn is-on" data-speed="1" aria-pressed="true">常速</button>
+            <button type="button" class="seg__btn is-on" data-speed="1" aria-pressed="true">正常</button>
             <button type="button" class="seg__btn" data-speed="2" aria-pressed="false">快</button>
           </div>
           <button type="button" class="bell-btn" id="bell" aria-label="按一下车铃">
@@ -112,14 +112,14 @@
       <div class="portal-grid">
         <a class="portal reveal" href="/routes">
           <span class="portal__no">01</span>
-          <h3>路线手册</h3>
+          <h3>路线库</h3>
           <p class="portal__sub">8 条路线 · 3 个等级</p>
           <p class="portal__text">从白灯塔的无机动车环线，到 204 km 的夜航灯塔。</p>
           <span class="portal__foot"><span>初级 / 进阶 / 高手</span><i>→</i></span>
         </a>
         <a class="portal reveal" href="/teams">
           <span class="portal__no">02</span>
-          <h3>车队与积分</h3>
+          <h3>车队积分</h3>
           <p class="portal__sub">6 支车队 · 12 位车手</p>
           <p class="portal__text">赤喙领先银潮 12 分，收官战之前，一切都还来得及。</p>
           <span class="portal__foot"><span>车队榜 / 车手榜</span><i>→</i></span>
@@ -135,12 +135,25 @@
     </div>
   </section>
 
+  <section class="section journal" id="journal">
+    <div class="wrap">
+      <header class="section__head">
+        <div>
+          <p class="eyebrow reveal"><span class="eyebrow__dot"></span>PADDOCK NOTES · 赛场笔记</p>
+          <h2 class="section__title reveal">这一周，<br>海岸线上发生了什么</h2>
+        </div>
+        <p class="section__note reveal">比赛报告、车队动态和下一站前瞻。赛后第二天更新。</p>
+      </header>
+      <div class="journal-grid" id="journal-grid"></div>
+    </div>
+  </section>
+
   <section class="join" id="join">
     <div class="wrap join__inner reveal">
       <div class="join__copy">
         <p class="eyebrow eyebrow--light"><span class="eyebrow__dot"></span>JOIN THE FLOCK</p>
         <h2>想一起骑吗？</h2>
-        <p>每周日早上六点四十，灯塔下见。填完这张表，会生成一张属于你的中文邀请函，带编号和日历。</p>
+        <p>每周日早上六点四十，灯塔下见。填完这张表，就会生成一张属于你的中文邀请函，带编号，也能加进日历。</p>
         <ul class="join__perks">
           <li>头盔寄存</li>
           <li>公共维修台</li>
@@ -165,9 +178,9 @@
         <div class="field">
           <label for="level">想从哪一级开始</label>
           <select id="level" name="level">
-            <option value="rookie">初级 · 社交骑</option>
-            <option value="sport">进阶 · 训练骑</option>
-            <option value="elite">高手 · 挑战骑</option>
+            <option value="rookie">初级 · 休闲骑</option>
+            <option value="sport">进阶 · 拉练</option>
+            <option value="elite">高手 · 竞速</option>
           </select>
         </div>
         <button class="btn btn--light" type="submit">生成邀请函</button>
