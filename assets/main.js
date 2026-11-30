@@ -888,15 +888,38 @@
     var winnerCount = Object.keys(winners).length;
     var next = CAL.filter(function (r) { return !r.results; })[0] || CAL[CAL.length - 1];
     var nextDate = next ? new Date(next.date + 'T00:00:00+08:00') : null;
+    var nextRoute = next ? D.routes.filter(function (x) { return x.id === next.route; })[0] : null;
+
+    var progress = CAL.map(function (r) {
+      return '<i class="' + (r.results ? 'is-done' : 'is-next') + '"></i>';
+    }).join('');
+    var progressLabels = CAL.map(function (r) { return '<span>R' + r.round + '</span>'; }).join('');
+    var nextCard = next ? '<a class="results-next" href="/race?round=' + next.round + '">' +
+      '<span class="results-next__kicker">下一站 · R' + next.round + '</span>' +
+      '<strong>' + esc(next.name) + '</strong>' +
+      '<span class="results-next__meta">' + (nextDate.getMonth() + 1) + ' 月 ' + nextDate.getDate() +
+        ' 日 · ' + next.time + ' · ' + (nextRoute ? nextRoute.distance : '') + ' km</span>' +
+      '<span class="results-next__cta">进入比赛 <i>→</i></span>' +
+    '</a>' : '';
 
     resultsHero.innerHTML =
       '<div class="wrap">' +
-        '<p class="eyebrow eyebrow--light"><span class="eyebrow__dot"></span>RESULTS · 2026 赛季</p>' +
-        '<h1 class="results-hero__title">' + done.length + ' 站战罢，<br>还差最后一站</h1>' +
-        '<p class="results-hero__sub">' + done.length + ' 站冠军、' + winnerCount + ' 位不同的赢家、' +
-          totalKm + ' 公里的海岸线。' +
-          (nextDate ? ' ' + (nextDate.getMonth() + 1) + ' 月 ' + nextDate.getDate() + ' 日，收官战。' : '') +
-        '</p>' +
+        '<div class="results-hero__grid">' +
+          '<div class="results-hero__copy">' +
+            '<p class="eyebrow eyebrow--light"><span class="eyebrow__dot"></span>RESULTS · 2026 赛季</p>' +
+            '<h1 class="results-hero__title">七站战罢，<br>只差最后一站</h1>' +
+            '<p class="results-hero__sub">' + done.length + ' 站冠军、' + winnerCount + ' 位赢家、' +
+              totalKm + ' 公里的海岸线。' +
+              (nextDate ? ' ' + (nextDate.getMonth() + 1) + ' 月 ' + nextDate.getDate() + ' 日收官。' : '') +
+            '</p>' +
+            '<div class="results-progress">' +
+              '<div class="results-progress__bar">' + progress + '</div>' +
+              '<div class="results-progress__labels">' + progressLabels + '</div>' +
+              '<p>赛季进度 ' + done.length + ' / ' + CAL.length + '</p>' +
+            '</div>' +
+          '</div>' +
+          nextCard +
+        '</div>' +
         '<div class="results-stats">' +
           '<div><b>' + pad(done.length) + '</b><span>已完赛</span></div>' +
           '<div><b>' + pad(winnerCount) + '</b><span>分站冠军</span></div>' +
@@ -911,74 +934,127 @@
       var d = new Date(r.date + 'T00:00:00+08:00');
       var win = r.results && r.results[0];
       return '<tr' + (r.results ? '' : ' class="is-next"') + '>' +
-        '<td class="num">R' + r.round + '</td>' +
-        '<td class="num">' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + '</td>' +
-        '<td><a href="/race?round=' + r.round + '">' + esc(r.name) + '</a><span class="results-table__route">' + esc(rt.name) + '</span></td>' +
-        '<td>' + (win ? '<a href="/rider?name=' + encodeURIComponent(win.rider) + '">' + esc(win.rider) + '</a>' : '待发车') + '</td>' +
-        '<td>' + (t ? esc(t.name) : '—') + '</td>' +
-        '<td class="num">' + (win ? esc(win.time) : '—') + '</td>' +
+        '<td class="num"><span class="round-badge">R' + r.round + '</span></td>' +
+        '<td class="num mono">' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + '</td>' +
+        '<td><a class="results-race" href="/race?round=' + r.round + '">' + esc(r.name) + '</a><span class="results-table__route">' + esc(rt.name) + '</span></td>' +
+        '<td>' + (win ? '<a class="results-rider" href="/rider?name=' + encodeURIComponent(win.rider) + '">' + esc(win.rider) + '</a>' : '<span class="status-pill">待发车</span>') + '</td>' +
+        '<td>' + (t ? '<span class="team-dot" style="--dot:' + t.color + '"></span>' + esc(t.name) : '—') + '</td>' +
+        '<td class="num mono">' + (win ? esc(win.time) : '—') + '</td>' +
         '<td class="num"><a class="results-table__go" href="/race?round=' + r.round + '">→</a></td>' +
       '</tr>';
+    }).join('');
+
+    var mobileRows = CAL.map(function (r) {
+      var rt = D.routes.filter(function (x) { return x.id === r.route; })[0];
+      var t = r.team ? teamById(r.team) : null;
+      var d = new Date(r.date + 'T00:00:00+08:00');
+      var win = r.results && r.results[0];
+      return '<a class="result-row" href="/race?round=' + r.round + '">' +
+        '<span class="result-row__r">R' + r.round + '</span>' +
+        '<span class="result-row__race"><b>' + esc(r.name) + '</b><em>' +
+          pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' · ' + esc(rt.name) + ' · ' + rt.distance + ' km</em></span>' +
+        '<span class="result-row__win">' + (win
+          ? '<b>' + esc(win.rider) + '</b><em>' +
+            (t ? '<span class="team-dot" style="--dot:' + t.color + '"></span>' : '') +
+            esc(t ? t.name : '') + ' · ' + esc(win.time) + '</em>'
+          : '<span class="status-pill">待发车</span><em>12 位车手</em>') + '</span>' +
+        '<span class="result-row__go">→</span>' +
+      '</a>';
     }).join('');
 
     var riderRows = D.riders.slice().sort(function (a, b) { return b.points - a.points; })
       .map(function (x, i) {
         var t = teamById(x.team);
-        return '<tr><td class="num">' + pad(i + 1) + '</td>' +
-          '<td><a href="/rider?name=' + encodeURIComponent(x.name) + '">' + esc(x.name) + '</a></td>' +
-          '<td>' + esc(t ? t.name : '') + '</td>' +
-          '<td class="num">' + x.points + '</td>' +
-          '<td class="num">' + x.wins + '</td>' +
-          '<td class="num">' + x.podiums + '</td></tr>';
+        var rank = i + 1;
+        return '<tr' + (rank <= 3 ? ' class="is-top is-top-' + rank + '"' : '') + '>' +
+          '<td class="num"><span class="rank-badge rank-badge--' + rank + '">' + pad(rank) + '</span></td>' +
+          '<td><a class="results-rider" href="/rider?name=' + encodeURIComponent(x.name) + '">' + esc(x.name) + '</a></td>' +
+          '<td>' + (t ? '<span class="team-dot" style="--dot:' + t.color + '"></span>' + esc(t.name) : '') + '</td>' +
+          '<td class="num mono">' + x.points + '</td>' +
+          '<td class="num mono">' + x.wins + '</td>' +
+          '<td class="num mono">' + x.podiums + '</td></tr>';
       }).join('');
 
     var teamRows = D.teams.slice().sort(function (a, b) { return b.points - a.points; })
       .map(function (x, i) {
-        return '<tr><td class="num">' + pad(i + 1) + '</td>' +
-          '<td>' + esc(x.name) + '</td>' +
+        var rank = i + 1;
+        return '<tr' + (rank <= 3 ? ' class="is-top is-top-' + rank + '"' : '') + '>' +
+          '<td class="num"><span class="rank-badge rank-badge--' + rank + '">' + pad(rank) + '</span></td>' +
+          '<td><span class="team-dot" style="--dot:' + x.color + '"></span>' + esc(x.name) + '</td>' +
           '<td>' + esc(x.base) + '</td>' +
-          '<td class="num">' + x.points + '</td>' +
-          '<td class="num">' + x.wins + '</td></tr>';
+          '<td class="num mono">' + x.points + '</td>' +
+          '<td class="num mono">' + x.wins + '</td></tr>';
       }).join('');
 
     var podiumCards = done.map(function (r) {
       var d = new Date(r.date + 'T00:00:00+08:00');
-      var top = r.results.slice(0, 3).map(function (x) {
+      var winTeam = r.results[0].team ? teamById(r.results[0].team) : null;
+      var top = r.results.slice(0, 3).map(function (x, i) {
         var t = teamById(x.team);
-        return '<li><span>' + x.pos + '</span><b>' + esc(x.rider) + '</b><em>' + esc(t ? t.name : '') + '</em></li>';
+        return '<li><span class="podium-pos podium-pos--' + (i + 1) + '">' + (i + 1) + '</span>' +
+          '<b>' + esc(x.rider) + '</b>' +
+          '<em>' + (t ? '<span class="team-dot" style="--dot:' + t.color + '"></span>' : '') + esc(t ? t.name : '') + '</em></li>';
       }).join('');
       return '<a class="podium-card" href="/race?round=' + r.round + '">' +
+        '<span class="podium-card__bar" style="background:' + (winTeam ? winTeam.color : 'var(--coral)') + '"></span>' +
+        '<span class="podium-card__no">' + pad(r.round) + '</span>' +
         '<header><span>R' + r.round + ' · ' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + '</span>' +
           '<h3>' + esc(r.name) + '</h3></header>' +
         '<ol>' + top + '</ol>' +
-        '<span class="podium-card__go">比赛中心 →</span>' +
+        '<div class="podium-card__foot"><span class="podium-card__time">' + esc(r.results[0].time) + '</span>' +
+          '<span class="podium-card__go">比赛中心 →</span></div>' +
       '</a>';
     }).join('');
 
+    var nextPodium = next ? '<a class="podium-card podium-card--next" href="/race?round=' + next.round + '">' +
+      '<span class="podium-card__bar" style="background:var(--gold)"></span>' +
+      '<span class="podium-card__no">' + pad(next.round) + '</span>' +
+      '<header><span>R' + next.round + ' · ' + (nextDate.getMonth() + 1) + '.' + pad(nextDate.getDate()) + '</span>' +
+        '<h3>' + esc(next.name) + '</h3></header>' +
+      '<div class="podium-next"><span class="status-pill">待发车</span><p>12 位车手 · ' +
+        (nextRoute ? nextRoute.distance : '') + ' km 个人计时</p></div>' +
+      '<div class="podium-card__foot"><span class="podium-card__time">' +
+        (nextDate.getMonth() + 1) + '.' + pad(nextDate.getDate()) + '</span>' +
+        '<span class="podium-card__go">进入比赛 →</span></div>' +
+    '</a>' : '';
+
     var body = document.getElementById('results-body');
     body.innerHTML =
-      '<section class="results-block">' +
-        '<header class="results-block__head"><h2>分站成绩</h2><span>R1–R8 · 2026</span></header>' +
+      '<section class="results-block" id="rounds">' +
+        '<header class="results-block__head">' +
+          '<div><span class="results-block__kicker">RACE RESULTS</span><h2>分站成绩</h2></div>' +
+          '<span>R1–R8 · 2026</span>' +
+        '</header>' +
         '<div class="results-table-wrap"><table class="results-table">' +
           '<thead><tr><th class="num">站</th><th class="num">日期</th><th>比赛</th><th>冠军</th><th>车队</th><th class="num">用时</th><th></th></tr></thead>' +
           '<tbody>' + rows + '</tbody>' +
         '</table></div>' +
+        '<div class="results-mobile">' + mobileRows + '</div>' +
       '</section>' +
       '<div class="results-two">' +
-        '<section class="results-block">' +
-          '<header class="results-block__head"><h2>车手积分</h2><a href="/teams">完整榜单 →</a></header>' +
+        '<section class="results-block" id="riders">' +
+          '<header class="results-block__head">' +
+            '<div><span class="results-block__kicker">RIDER STANDINGS</span><h2>车手积分</h2></div>' +
+            '<a href="/teams">完整榜单 →</a>' +
+          '</header>' +
           '<div class="results-table-wrap"><table class="results-table results-table--compact"><thead><tr><th class="num">#</th><th>车手</th><th>车队</th><th class="num">积分</th><th class="num">胜场</th><th class="num">领奖台</th></tr></thead><tbody>' +
             riderRows + '</tbody></table></div>' +
         '</section>' +
-        '<section class="results-block">' +
-          '<header class="results-block__head"><h2>车队积分</h2><a href="/teams">完整榜单 →</a></header>' +
+        '<section class="results-block" id="teams">' +
+          '<header class="results-block__head">' +
+            '<div><span class="results-block__kicker">TEAM STANDINGS</span><h2>车队积分</h2></div>' +
+            '<a href="/teams">完整榜单 →</a>' +
+          '</header>' +
           '<div class="results-table-wrap"><table class="results-table results-table--compact"><thead><tr><th class="num">#</th><th>车队</th><th>基地</th><th class="num">积分</th><th class="num">胜场</th></tr></thead><tbody>' +
             teamRows + '</tbody></table></div>' +
         '</section>' +
       '</div>' +
-      '<section class="results-block">' +
-        '<header class="results-block__head"><h2>领奖台</h2><span>前七站</span></header>' +
-        '<div class="podium-grid">' + podiumCards + '</div>' +
+      '<section class="results-block" id="podiums">' +
+        '<header class="results-block__head">' +
+          '<div><span class="results-block__kicker">PODIUMS</span><h2>领奖台</h2></div>' +
+          '<span>前七站 + 收官战</span>' +
+        '</header>' +
+        '<div class="podium-grid">' + podiumCards + nextPodium + '</div>' +
       '</section>';
   }
 
