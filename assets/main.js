@@ -93,6 +93,14 @@
 
     var year = document.getElementById('year');
     if (year) year.textContent = String(new Date().getFullYear());
+
+    var navEl = document.getElementById('nav');
+    function setNavH() {
+      if (navEl) document.documentElement.style.setProperty('--nav-h', navEl.offsetHeight + 'px');
+    }
+    setNavH();
+    window.addEventListener('resize', setNavH);
+    window.addEventListener('load', setNavH);
   }
 
   renderChrome();
@@ -1056,6 +1064,16 @@
         '</header>' +
         '<div class="podium-grid">' + podiumCards + nextPodium + '</div>' +
       '</section>';
+
+    function scrollToHash() {
+      if (!window.location.hash) return;
+      var anchor = document.querySelector(window.location.hash);
+      if (anchor) anchor.scrollIntoView({ block: 'start' });
+    }
+    if (window.location.hash) {
+      window.setTimeout(scrollToHash, 80);
+      window.addEventListener('load', scrollToHash);
+    }
   }
 
   if (resultsHero) renderResultsPage();
