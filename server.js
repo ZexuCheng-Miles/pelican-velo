@@ -196,6 +196,9 @@ const PAGES = {
   '/teams': 'teams.html',
   '/calendar': 'calendar.html',
   '/race': 'race.html',
+  '/results': 'results.html',
+  '/journal': 'journal.html',
+  '/compare': 'compare.html',
   '/rider': 'rider.html',
   '/invite': 'invite.html',
   '/join': 'index.html'
