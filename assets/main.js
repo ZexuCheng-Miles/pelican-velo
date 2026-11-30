@@ -39,6 +39,8 @@
     { id: 'routes', href: '/routes', label: '路线' },
     { id: 'teams', href: '/teams', label: '车队' },
     { id: 'race', href: '/race?round=' + nextCal.round, label: '比赛' },
+    { id: 'results', href: '/results', label: '成绩' },
+    { id: 'journal', href: '/journal', label: '笔记' },
     { id: 'calendar', href: '/calendar', label: '赛历' }
   ];
 
@@ -79,7 +81,7 @@
             '<p>一个虚构的海岸骑行俱乐部。<br>千礁海岸 · 盐田镇 · 2026 赛季。</p>' +
           '</div>' +
           '<nav class="footer__links" aria-label="页脚导航">' +
-            '<a href="/routes">路线库</a><a href="/teams">车队积分</a><a href="/race?round=' + nextCal.round + '">比赛</a><a href="/calendar">赛历</a><a href="/#join">加入</a>' +
+            '<a href="/routes">路线库</a><a href="/teams">车队积分</a><a href="/race?round=' + nextCal.round + '">比赛</a><a href="/results">成绩</a><a href="/journal">笔记</a><a href="/compare?team=scarlet">队友对比</a><a href="/calendar">赛历</a><a href="/#join">加入</a>' +
           '</nav>' +
           '<p class="footer__note">画面中的鹈鹕均为手绘 SVG。<br>没有一只鹈鹕在制作过程中被要求骑车——它们都是自愿的。</p>' +
         '</div>' +
@@ -447,6 +449,7 @@
           '<p class="team-card__meta"><span>' + esc(t.base) + '</span><span>创立 ' + t.founded + '</span><span>' + esc(t.bike) + '</span></p>' +
           '<p class="team-card__blurb">' + esc(t.blurb) + '</p>' +
           '<div class="team-card__roster"><span>阵容 · 点击查看</span>' + roster + '</div>' +
+          '<a class="team-card__compare" href="/compare?team=' + t.id + '">队友对比 →</a>' +
         '</div>';
       teamGrid.appendChild(card);
     });
@@ -854,39 +857,318 @@
      5.6 首页赛场笔记
      ------------------------------------------------------------ */
   var journalGrid = document.getElementById('journal-grid');
-  if (journalGrid) {
-    var jCards = [
-      {
-        kicker: '赛后 · R7',
-        title: '夜鹭在日出前赢下夜航 200',
-        text: CAL[6].report,
-        href: '/race?round=7',
-        cta: '读比赛报告'
-      },
-      {
-        kicker: '前瞻 · R8',
-        title: '28 公里，12 分的差距',
-        text: CAL[7].report,
-        href: '/race?round=8',
-        cta: '进入比赛中心'
-      },
-      {
-        kicker: '积分 · 车队',
-        title: '赤喙的 12 分，够不够守到终点？',
-        text: '银潮把差距咬到 12 分。收官战，赤喙只要盯住一个人。',
-        href: '/teams',
-        cta: '看车队积分'
-      }
-    ];
-    journalGrid.innerHTML = jCards.map(function (c) {
+  if (journalGrid && D.journal) {
+    journalGrid.innerHTML = D.journal.slice(0, 3).map(function (c) {
       return '<a class="journal-card" href="' + c.href + '">' +
-        '<span class="journal-card__kicker">' + c.kicker + '</span>' +
+        '<span class="journal-card__kicker">' + esc(c.tag) + ' · ' + mdDate(c.date) + '</span>' +
         '<h3>' + esc(c.title) + '</h3>' +
-        '<p>' + esc(c.text) + '</p>' +
-        '<span class="journal-card__foot">' + c.cta + ' →</span>' +
+        '<p>' + esc(c.excerpt) + '</p>' +
+        '<span class="journal-card__foot">读 ' + esc(c.read) + ' →</span>' +
       '</a>';
     }).join('');
   }
+
+  /* ------------------------------------------------------------
+     5.7 赛季成绩 /results
+     ------------------------------------------------------------ */
+  var resultsHero = document.getElementById('results-hero');
+
+  function mdDate(s) {
+    return s.slice(5).replace('-', '.');
+  }
+
+  function renderResultsPage() {
+    var done = CAL.filter(function (r) { return r.results && r.results.length; });
+    var totalKm = done.reduce(function (sum, r) {
+      var rt = D.routes.filter(function (x) { return x.id === r.route; })[0];
+      return sum + (rt ? rt.distance : 0);
+    }, 0);
+    var winners = {};
+    done.forEach(function (r) { winners[r.winner] = true; });
+    var winnerCount = Object.keys(winners).length;
+    var next = CAL.filter(function (r) { return !r.results; })[0] || CAL[CAL.length - 1];
+    var nextDate = next ? new Date(next.date + 'T00:00:00+08:00') : null;
+
+    resultsHero.innerHTML =
+      '<div class="wrap">' +
+        '<p class="eyebrow eyebrow--light"><span class="eyebrow__dot"></span>RESULTS · 2026 赛季</p>' +
+        '<h1 class="results-hero__title">' + done.length + ' 站战罢，<br>还差最后一站</h1>' +
+        '<p class="results-hero__sub">' + done.length + ' 站冠军、' + winnerCount + ' 位不同的赢家、' +
+          totalKm + ' 公里的海岸线。' +
+          (nextDate ? ' ' + (nextDate.getMonth() + 1) + ' 月 ' + nextDate.getDate() + ' 日，收官战。' : '') +
+        '</p>' +
+        '<div class="results-stats">' +
+          '<div><b>' + pad(done.length) + '</b><span>已完赛</span></div>' +
+          '<div><b>' + pad(winnerCount) + '</b><span>分站冠军</span></div>' +
+          '<div><b>' + totalKm + '</b><span>已骑公里</span></div>' +
+          '<div><b>' + (nextDate ? (nextDate.getMonth() + 1) + '.' + pad(nextDate.getDate()) : '—') + '</b><span>收官战</span></div>' +
+        '</div>' +
+      '</div>';
+
+    var rows = CAL.map(function (r) {
+      var rt = D.routes.filter(function (x) { return x.id === r.route; })[0];
+      var t = r.team ? teamById(r.team) : null;
+      var d = new Date(r.date + 'T00:00:00+08:00');
+      var win = r.results && r.results[0];
+      return '<tr' + (r.results ? '' : ' class="is-next"') + '>' +
+        '<td class="num">R' + r.round + '</td>' +
+        '<td class="num">' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + '</td>' +
+        '<td><a href="/race?round=' + r.round + '">' + esc(r.name) + '</a><span class="results-table__route">' + esc(rt.name) + '</span></td>' +
+        '<td>' + (win ? '<a href="/rider?name=' + encodeURIComponent(win.rider) + '">' + esc(win.rider) + '</a>' : '待发车') + '</td>' +
+        '<td>' + (t ? esc(t.name) : '—') + '</td>' +
+        '<td class="num">' + (win ? esc(win.time) : '—') + '</td>' +
+        '<td class="num"><a class="results-table__go" href="/race?round=' + r.round + '">→</a></td>' +
+      '</tr>';
+    }).join('');
+
+    var riderRows = D.riders.slice().sort(function (a, b) { return b.points - a.points; })
+      .map(function (x, i) {
+        var t = teamById(x.team);
+        return '<tr><td class="num">' + pad(i + 1) + '</td>' +
+          '<td><a href="/rider?name=' + encodeURIComponent(x.name) + '">' + esc(x.name) + '</a></td>' +
+          '<td>' + esc(t ? t.name : '') + '</td>' +
+          '<td class="num">' + x.points + '</td>' +
+          '<td class="num">' + x.wins + '</td>' +
+          '<td class="num">' + x.podiums + '</td></tr>';
+      }).join('');
+
+    var teamRows = D.teams.slice().sort(function (a, b) { return b.points - a.points; })
+      .map(function (x, i) {
+        return '<tr><td class="num">' + pad(i + 1) + '</td>' +
+          '<td>' + esc(x.name) + '</td>' +
+          '<td>' + esc(x.base) + '</td>' +
+          '<td class="num">' + x.points + '</td>' +
+          '<td class="num">' + x.wins + '</td></tr>';
+      }).join('');
+
+    var podiumCards = done.map(function (r) {
+      var d = new Date(r.date + 'T00:00:00+08:00');
+      var top = r.results.slice(0, 3).map(function (x) {
+        var t = teamById(x.team);
+        return '<li><span>' + x.pos + '</span><b>' + esc(x.rider) + '</b><em>' + esc(t ? t.name : '') + '</em></li>';
+      }).join('');
+      return '<a class="podium-card" href="/race?round=' + r.round + '">' +
+        '<header><span>R' + r.round + ' · ' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + '</span>' +
+          '<h3>' + esc(r.name) + '</h3></header>' +
+        '<ol>' + top + '</ol>' +
+        '<span class="podium-card__go">比赛中心 →</span>' +
+      '</a>';
+    }).join('');
+
+    var body = document.getElementById('results-body');
+    body.innerHTML =
+      '<section class="results-block">' +
+        '<header class="results-block__head"><h2>分站成绩</h2><span>R1–R8 · 2026</span></header>' +
+        '<div class="results-table-wrap"><table class="results-table">' +
+          '<thead><tr><th class="num">站</th><th class="num">日期</th><th>比赛</th><th>冠军</th><th>车队</th><th class="num">用时</th><th></th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table></div>' +
+      '</section>' +
+      '<div class="results-two">' +
+        '<section class="results-block">' +
+          '<header class="results-block__head"><h2>车手积分</h2><a href="/teams">完整榜单 →</a></header>' +
+          '<div class="results-table-wrap"><table class="results-table results-table--compact"><thead><tr><th class="num">#</th><th>车手</th><th>车队</th><th class="num">积分</th><th class="num">胜场</th><th class="num">领奖台</th></tr></thead><tbody>' +
+            riderRows + '</tbody></table></div>' +
+        '</section>' +
+        '<section class="results-block">' +
+          '<header class="results-block__head"><h2>车队积分</h2><a href="/teams">完整榜单 →</a></header>' +
+          '<div class="results-table-wrap"><table class="results-table results-table--compact"><thead><tr><th class="num">#</th><th>车队</th><th>基地</th><th class="num">积分</th><th class="num">胜场</th></tr></thead><tbody>' +
+            teamRows + '</tbody></table></div>' +
+        '</section>' +
+      '</div>' +
+      '<section class="results-block">' +
+        '<header class="results-block__head"><h2>领奖台</h2><span>前七站</span></header>' +
+        '<div class="podium-grid">' + podiumCards + '</div>' +
+      '</section>';
+  }
+
+  if (resultsHero) renderResultsPage();
+
+  /* ------------------------------------------------------------
+     5.8 赛场笔记 /journal
+     ------------------------------------------------------------ */
+  var journalHero = document.getElementById('journal-hero');
+
+  function renderJournalPage() {
+    var J = D.journal || [];
+    if (!J.length) return;
+
+    var tags = ['全部'];
+    J.forEach(function (x) { if (tags.indexOf(x.tag) < 0) tags.push(x.tag); });
+    var feature = J[0];
+
+    journalHero.innerHTML =
+      '<div class="wrap">' +
+        '<p class="eyebrow eyebrow--light"><span class="eyebrow__dot"></span>JOURNAL · 赛场笔记</p>' +
+        '<h1 class="journal-hero__title">海岸线上的<br>比赛、人和路线</h1>' +
+        '<p class="journal-hero__sub">' + J.length + ' 篇笔记，来自 2026 赛季。比赛报告、车队动态、路线故事。</p>' +
+      '</div>';
+
+    var tabs = document.getElementById('journal-tabs');
+    tabs.innerHTML = tags.map(function (tag, i) {
+      var count = tag === '全部' ? J.length : J.filter(function (x) { return x.tag === tag; }).length;
+      return '<button type="button" class="journal-tab' + (i === 0 ? ' is-on' : '') + '" data-tag="' + tag + '" aria-pressed="' + (i === 0) + '">' +
+        tag + ' <span>' + count + '</span></button>';
+    }).join('');
+
+    var featureEl = document.getElementById('journal-feature');
+    featureEl.innerHTML = '<a class="journal-feature__card" href="' + feature.href + '">' +
+      '<span class="journal-card__kicker">' + esc(feature.tag) + ' · ' + mdDate(feature.date) + '</span>' +
+      '<h2>' + esc(feature.title) + '</h2>' +
+      '<p>' + esc(feature.excerpt) + '</p>' +
+      '<span class="journal-feature__meta">读 ' + esc(feature.read) + ' →</span>' +
+    '</a>';
+
+    var list = document.getElementById('journal-list');
+    list.innerHTML = J.slice(1).map(function (x) {
+      return '<a class="journal-item" data-tag="' + esc(x.tag) + '" href="' + x.href + '">' +
+        '<span class="journal-card__kicker">' + esc(x.tag) + ' · ' + mdDate(x.date) + '</span>' +
+        '<h3>' + esc(x.title) + '</h3>' +
+        '<p>' + esc(x.excerpt) + '</p>' +
+        '<span class="journal-item__meta">读 ' + esc(x.read) + ' →</span>' +
+      '</a>';
+    }).join('');
+
+    tabs.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.journal-tab') : null;
+      if (!btn) return;
+      var tag = btn.getAttribute('data-tag');
+      tabs.querySelectorAll('.journal-tab').forEach(function (b) {
+        b.classList.toggle('is-on', b === btn);
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      featureEl.hidden = !(tag === '全部' || feature.tag === tag);
+      list.querySelectorAll('.journal-item').forEach(function (item) {
+        item.hidden = !(tag === '全部' || item.getAttribute('data-tag') === tag);
+      });
+    });
+  }
+
+  if (journalHero) renderJournalPage();
+
+  /* ------------------------------------------------------------
+     5.9 队友对比 /compare
+     ------------------------------------------------------------ */
+  var compareHero = document.getElementById('compare-hero');
+
+  function trendSVG(a, b) {
+    var w = 640, h = 260, padL = 40, padR = 20, padT = 18, padB = 34;
+    var values = a.trend.concat(b.trend);
+    var max = Math.max.apply(null, values) || 100;
+    max = Math.ceil(max / 20) * 20;
+    var n = a.trend.length;
+
+    function x(i) { return padL + (i / (n - 1)) * (w - padL - padR); }
+    function y(v) { return padT + (1 - v / max) * (h - padT - padB); }
+    function line(t) {
+      return t.map(function (v, i) {
+        return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+      }).join(' ');
+    }
+    function dots(t, color) {
+      return t.map(function (v, i) {
+        return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="2.6" fill="' + color + '"/>';
+      }).join('');
+    }
+
+    var grid = [0, .5, 1].map(function (p) {
+      var v = Math.round(max * p);
+      return '<line x1="' + padL + '" y1="' + y(v).toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y(v).toFixed(1) + '" stroke="currentColor" stroke-opacity=".14" stroke-width="1"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".55">' + v + '</text>';
+    }).join('');
+
+    var xLabels = a.trend.map(function (_, i) {
+      return '<text x="' + x(i).toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" font-size="9" fill="currentColor" opacity=".55">R' + (i + 1) + '</text>';
+    }).join('');
+
+    return '<div class="compare-chart"><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="赛季积分走势">' +
+      grid + xLabels +
+      '<path d="' + line(a.trend) + '" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="' + line(b.trend) + '" fill="none" stroke="#2F6E6A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots(a.trend, '#C0392B') + dots(b.trend, '#2F6E6A') +
+    '</svg>' +
+    '<div class="compare-legend">' +
+      '<span><i style="background:#C0392B"></i>' + esc(a.name) + '</span>' +
+      '<span><i style="background:#2F6E6A"></i>' + esc(b.name) + '</span>' +
+    '</div></div>';
+  }
+
+  function renderComparePage() {
+    var q = new URLSearchParams(window.location.search);
+    var team = teamById(q.get('team')) || D.teams[0];
+    var riders = team.roster.map(function (name) {
+      return D.riders.filter(function (r) { return r.name === name; })[0];
+    }).filter(Boolean);
+
+    if (riders.length < 2) {
+      document.getElementById('compare-body').innerHTML = '<p class="compare-empty">这支车队的阵容还没满两人。</p>';
+      return;
+    }
+
+    compareHero.innerHTML =
+      '<div class="wrap">' +
+        '<p class="eyebrow eyebrow--light"><span class="eyebrow__dot"></span>TEAMMATE COMPARISON · 队友对比</p>' +
+        '<h1 class="compare-hero__title">同一支队，<br>两种活法</h1>' +
+        '<p class="compare-hero__sub">选一支车队，把两位队友放在同一条积分曲线上。</p>' +
+      '</div>';
+
+    var tabs = D.teams.map(function (t) {
+      return '<a class="compare-tab' + (t.id === team.id ? ' is-on' : '') + '" href="/compare?team=' + t.id + '">' + esc(t.name) + '</a>';
+    }).join('');
+
+    var cards = riders.map(function (r, i) {
+      var opts = Object.assign({
+        scene: 'paper',
+        viewBox: '160 40 700 560',
+        label: r.name + '，' + team.name + '车队'
+      }, team.art);
+      return '<article class="compare-card" style="--c:' + (i ? '#2F6E6A' : '#C0392B') + '">' +
+        '<div class="compare-card__art">' + art.riderSVG('compare-' + team.id + '-' + i, opts) + '</div>' +
+        '<div class="compare-card__body">' +
+          '<span class="compare-card__no">#' + esc(r.number) + '</span>' +
+          '<h2>' + esc(r.name) + '</h2>' +
+          '<p class="compare-card__role">' + esc(r.role) + '</p>' +
+          '<div class="compare-card__stats">' +
+            '<div><b>' + r.points + '</b><span>积分</span></div>' +
+            '<div><b>' + r.wins + '</b><span>胜场</span></div>' +
+            '<div><b>' + r.podiums + '</b><span>领奖台</span></div>' +
+          '</div>' +
+          '<a class="compare-card__link" href="/rider?name=' + encodeURIComponent(r.name) + '">完整档案 →</a>' +
+        '</div>' +
+      '</article>';
+    });
+
+    var statRows = [
+      ['积分', function (r) { return r.points; }],
+      ['胜场', function (r) { return r.wins; }],
+      ['领奖台', function (r) { return r.podiums; }],
+      ['号码', function (r) { return '#' + r.number; }],
+      ['家乡', function (r) { return r.hometown; }],
+      ['角色', function (r) { return r.role; }],
+      ['高光', function (r) { return r.best; }],
+      ['习惯', function (r) { return r.habit; }]
+    ].map(function (row) {
+      return '<tr><td>' + esc(row[1](riders[0])) + '</td><th>' + row[0] + '</th><td>' + esc(row[1](riders[1])) + '</td></tr>';
+    }).join('');
+
+    document.getElementById('compare-body').innerHTML =
+      '<div class="compare-tabs">' + tabs + '</div>' +
+      '<div class="compare-team">' +
+        '<div><span class="compare-team__kicker">' + esc(team.en) + '</span><h2>' + esc(team.name) + '</h2></div>' +
+        '<div class="compare-team__meta">' + esc(team.base) + ' · ' + esc(team.bike) + ' · ' + team.points + ' 分</div>' +
+      '</div>' +
+      '<div class="compare-grid">' + cards[0] +
+        '<div class="compare-vs">VS</div>' + cards[1] +
+      '</div>' +
+      '<div class="compare-lower">' +
+        '<section class="compare-panel"><header><h2>赛季积分走势</h2><span>R1–R7 累计</span></header>' + trendSVG(riders[0], riders[1]) + '</section>' +
+        '<section class="compare-panel"><header><h2>逐项对比</h2><span>2026</span></header>' +
+          '<table class="compare-table"><tbody>' + statRows + '</tbody></table>' +
+        '</section>' +
+      '</div>';
+  }
+
+  if (compareHero) renderComparePage();
 
   /* ------------------------------------------------------------
      6. 车手独立页 /rider?name=
@@ -930,7 +1212,7 @@
             '</dl>' +
             '<p class="rider-page__links">同队：' + teammates.map(function (n) {
               return '<a href="/rider?name=' + encodeURIComponent(n) + '">' + esc(n) + '</a>';
-            }).join('、') + ' · <a href="/teams">车队积分 →</a></p>' +
+            }).join('、') + ' · <a href="/compare?team=' + team.id + '">和队友对比 →</a> · <a href="/teams">车队积分 →</a></p>' +
           '</div>' +
         '</div>';
     }
